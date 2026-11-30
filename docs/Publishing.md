@@ -115,6 +115,14 @@ and its 64-bit engines are aligned for 16 KB memory pages, as Play requires. Eac
 The listing's text, its graphics, and the answers to the Play Console's questions are in `app/design/play/` (`listing.md`).
 The privacy policy is Freely-Given.org's for all its apps: `https://Freely-Given.org/Apps/PrivacyPolicy.html`.
 
-The bundle is signed with Freely-Given.org's key, as the APKs are. For Play App Signing, give Play that same key as the app signing key
-(rather than letting Play make one), so that the APKs from the website and the app from Play can update each other without uninstalling (which would lose the modules).
-A personal developer account (rather than an organisation's) has to run a closed test, with testers, for 14 days before it can publish to everyone.
+Phone screenshots must be 9:16 (or 16:9), so the ones there are 720×1280.
+
+The app's package name is `info.freelygiven.biblelastic`, under the name Freely-Given.org uses on Play (the Linux build's application ID is still `org.freelygiven.biblelastic`, which names its data folder).
+APKs of 0.1.2 and earlier from the website were `org.freelygiven.biblelastic`, so they install beside the app from Play rather than updating to it.
+
+The bundle is signed with Freely-Given.org's key, as the APKs are. Play App Signing was given that same key as the app signing key
+(rather than letting Play make one), with Play's PEPK tool (*App integrity → Play app signing → Change key → Export and upload a key from Java keystore*),
+so that the APKs from the website and the app from Play can update each other without uninstalling (which would lose the modules).
+A personal developer account (rather than an organisation's) made after November 2023 has to run a closed test, with testers, for 14 days before it can publish to everyone.
+
+0.1.2 (build 3) went to internal testing on 30 November 2026, for the Console's *TestList*. Production is still to do: *Promote release* from internal testing, which sends the app for review.

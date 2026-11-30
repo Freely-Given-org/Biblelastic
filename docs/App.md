@@ -129,7 +129,7 @@ and tapping a Spanish word (e.g., *Verbo* in John 1:1 → λόγος).
 - **The marked words can be hidden** behind the word's sheet until it's closed, on a small screen.
 - **The disclaimer's link isn't followed** when it's tapped (it's only shown underlined), and a book's references aren't links to the passages yet.
 - **Search results and notes are plain text** (an article opened in full is too: its italics, tables, and pictures aren't shown). A passage that's opened from a search has only its first verse marked.
-- **Not on Google Play yet**: the listing is drafted (`app/design/play/`), but the developer account, the closed test, and the uploads are still to do (see [Publishing.md](Publishing.md)).
+- **On Google Play for internal testers only** (from 30 November 2026): production, which needs Google's review, is still to do (see [Publishing.md](Publishing.md)).
 - **Linux desktop is set up but untried**, and there's nothing for iOS, macOS, or Windows yet.
 - **The web build fetches its fonts from Google** when it starts, so it doesn't yet work offline, and there's no service worker for the engine and modules.
 - **Spanish covers the app's own words only**: the Bible, notes, and passage codes in notes are still English.

@@ -8,7 +8,7 @@ the screenshots are in `screenshots/`. Keep the counts of works roughly in step 
 - **App name:** Biblelastic
 - **Category:** Books & Reference
 - **Tags:** Bible, Reference, Education
-- **Contact email:** (Freely-Given.org's; Play shows it publicly)
+- **Contact email:** Freely.Given.org+Biblelastic@gmail.com
 - **Website:** https://Freely-Given.org/Software/Biblelastic/
 - **Privacy policy:** https://Freely-Given.org/Apps/PrivacyPolicy.html
 
@@ -18,9 +18,9 @@ the screenshots are in `screenshots/`. Keep the counts of works roughly in step 
 
 Biblelastic: Bible study
 
-**Short description** (80 at most):
+**Short description** (80 at most, and with no word about price, such as 'free', or Play won't promote the app):
 
-Free Bible study: the Open English Translation, commentaries and dictionaries
+Bible study with the Open English Translation, commentaries and dictionaries
 
 **Full description** (4,000 at most):
 
@@ -51,7 +51,7 @@ Biblelastic: estudio bíblico
 
 **Short description:**
 
-Estudio bíblico gratuito: Biblias, notas y diccionarios, también sin conexión
+Estudio bíblico: Biblias, notas de estudio y diccionarios, también sin conexión
 
 **Full description:**
 
