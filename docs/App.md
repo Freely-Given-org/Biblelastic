@@ -1,7 +1,7 @@
 # The app
 
 `app/` is a minimal [Flutter](https://flutter.dev) app. It exists to prove that one Rust engine can sit behind one Flutter interface on every platform,
-not to be the finished design. It runs on Android and in browsers, and is set up for Linux desktops (which hasn't been tried).
+not to be the finished design. It runs on Android and in browsers, and is set up for Linux desktops (which have only been started, not used).
 
 It can:
 
@@ -130,6 +130,6 @@ and tapping a Spanish word (e.g., *Verbo* in John 1:1 → λόγος).
 - **The disclaimer's link isn't followed** when it's tapped (it's only shown underlined), and a book's references aren't links to the passages yet.
 - **Search results and notes are plain text** (an article opened in full is too: its italics, tables, and pictures aren't shown). A passage that's opened from a search has only its first verse marked.
 - **On Google Play for internal testers only** (from 30 November 2026): production, which needs Google's review, is still to do (see [Publishing.md](Publishing.md)).
-- **Linux desktop is set up but untried**, and there's nothing for iOS, macOS, or Windows yet.
+- **Linux desktop has only been started** (a release build, on 30 November 2026, which ran and made its data folder), not used, and there's nothing for iOS, macOS, or Windows yet.
 - **The web build fetches its fonts from Google** when it starts, so it doesn't yet work offline, and there's no service worker for the engine and modules.
 - **Spanish covers the app's own words only**: the Bible, notes, and passage codes in notes are still English.

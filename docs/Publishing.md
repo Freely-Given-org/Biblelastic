@@ -117,7 +117,7 @@ The privacy policy is Freely-Given.org's for all its apps: `https://Freely-Given
 
 Phone screenshots must be 9:16 (or 16:9), so the ones there are 720×1280.
 
-The app's package name is `info.freelygiven.biblelastic`, under the name Freely-Given.org uses on Play (the Linux build's application ID is still `org.freelygiven.biblelastic`, which names its data folder).
+The app's package name is `info.freelygiven.biblelastic`, under the name Freely-Given.org uses on Play. The Linux build's application ID is the same, and names its data folder (`~/.local/share/info.freelygiven.biblelastic/`).
 APKs of 0.1.2 and earlier from the website were `org.freelygiven.biblelastic`, so they install beside the app from Play rather than updating to it.
 
 The bundle is signed with Freely-Given.org's key, as the APKs are. Play App Signing was given that same key as the app signing key
