@@ -1,5 +1,7 @@
 # Biblelastic
 
+[![Licence](https://img.shields.io/github/license/Freely-Given-org/Biblelastic?label=licence)](https://github.com/Freely-Given-org/Biblelastic/blob/main/LICENSE)
+
 Fant**astic** open-source **Bible** study software!
 
 A completely free, cross-platform, Bible study app
