@@ -2519,7 +2519,7 @@ licence_verified = true
 [[ubs]]
 id = "UBS"
 name = "UBS dictionaries of Biblical Hebrew and of the Greek New Testament, and the UBS handbooks, adapted for the OET"
-folder = "Forked/ubs-open-license/OET_ubs-open-license"
+folder = "/mnt/SSDs/Programming/ExternalPrograms/ubs-open-license/OET_ubs-open-license"
 copyright = "UBS Dictionary of Biblical Hebrew © United Bible Societies, 2026 (adapted from the Semantic Dictionary of Biblical Hebrew © 2000-2026 United Bible Societies). UBS Dictionary of New Testament Greek © United Bible Societies, 2023 (adapted from the Semantic Dictionary of Biblical Greek © United Bible Societies 2018-2023, which is adapted from the Greek-English Lexicon of the New Testament: Based on Semantic Domains, eds. J. P. Louw and Eugene A. Nida © United Bible Societies 1988, 1989)."
 licence = "CC BY-SA 4.0"
 attribution = "Adapted for the OET by Freely-Given.org: https://github.com/Freely-Given-org/OET_ubs-open-license"
