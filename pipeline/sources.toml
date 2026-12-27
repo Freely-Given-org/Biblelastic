@@ -2055,6 +2055,49 @@ redistributable = true
 licence_verified = true
 starter = false
 
+# The apostolic fathers: from Project Gutenberg and Wikisource (added 27 December 2026)
+#   epub: settings for the EPUB reader (see epub.py): skip (items of the contents to leave out), notes = "inline" (move notes from the end of the book to their paragraphs),
+#   titles = "capitalised" (titles in capitals get capitals only at the start of words), and whole (items kept as one entry each, by their titles as shown).
+[[edition]]
+id = "ApostolicFathers"
+kind = "book"
+name = "The Writings of the Apostolic Fathers"
+author = "Clement of Rome, Polycarp, Ignatius, Hermas, Papias and others (translated by Alexander Roberts, James Donaldson and Frederick Crombie)"
+language = "eng"
+script = "Latn"
+versification = "eng"
+format = "EPUB"
+epub = { skip = ["CONTENTS OF VOL. I.", "INDEX OF *", "THE FULL PROJECT GUTENBERG*"], notes = "inline", titles = "capitalised", whole = ["The Martyrdom of Ignatius", "The Epistle to Diognetus"] }
+source = "https://www.gutenberg.org/ebooks/77576"
+download = "https://www.gutenberg.org/ebooks/77576.epub3.images"
+files = ["Biblelastic/build/downloads/gutenberg/pg77576-images-3.epub"]
+copyright = "The Writings of the Apostolic Fathers, translated by Alexander Roberts, James Donaldson and Frederick Crombie (Ante-Nicene Christian Library, volume 1; Edinburgh: T. & T. Clark, 1870): public domain. The text is David King's and Distributed Proofreaders' transcription (www.pgdp.net, 2025)."
+licence = "Public domain"
+changes = "Converted to the Biblelastic module format by Freely-Given.org, with each work (and each of Ignatius's letters) as an entry, each footnote after the paragraph that refers to it, and without the contents or the indexes."
+redistributable = true
+licence_verified = true
+starter = false
+
+[[edition]]
+id = "Didache"
+kind = "book"
+name = "The Didache, or Teaching of the Apostles"
+author = "Unknown (translated by J. B. Lightfoot)"
+language = "eng"
+script = "Latn"
+versification = "eng"
+format = "EPUB"
+epub = { skip = ["Title page", "About"] }
+source = "https://en.wikisource.org/wiki/Didache_(Lightfoot_translation)"
+download = "https://ws-export.wmcloud.org/?format=epub-3&lang=en&page=Didache_(Lightfoot_translation)&images=false"
+files = ["Biblelastic/build/downloads/wikisource/Didache_Lightfoot.epub"]
+copyright = "The Didache (late first or early second century), translated by J. B. Lightfoot in The Apostolic Fathers (edited by J. R. Harmer, 1891): public domain. The text is Wikisource's transcription."
+licence = "Public domain"
+changes = "Converted to the Biblelastic module format by Freely-Given.org, without Wikisource's title page, licence notice, or list of contributors."
+redistributable = true
+licence_verified = true
+starter = false
+
 # Commentaries on the verses of the Bible from CrossWire (added 28 November 2026)
 [[edition]]
 id = "MHC"

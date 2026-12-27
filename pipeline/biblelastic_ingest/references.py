@@ -1,6 +1,6 @@
 """
 Finding Bible references in plain English text, e.g., ‘John 3:16’, ‘2 Tim. 3:1–9’, ‘Mark 2-3:6’, ‘Rom 8:28, 31-39; 9:1’, or ‘Jude 5’,
-or Spanish text, e.g., ‘Juan 3:16’, ‘Sal 119:105’, or ‘1 Co 13:4-7’ (with language='spa')
+or in the older way, with chapters in Roman numerals, e.g., ‘Eph. v. 21’ or ‘Num. xii. 14, 15; xiii. 2’, or Spanish text, e.g., ‘Juan 3:16’, ‘Sal 119:105’, or ‘1 Co 13:4-7’ (with language='spa')
 
 Each reference found becomes passages in the form that the compiler reads: ‘JHN 3:16’, ‘TI2 3:1-3:9’, or ‘ROM 8’ for a whole chapter.
 A book's name must be followed by a number, so ‘Mark’ the name (or ‘Job’ the word) isn't taken for a book on its own.
@@ -44,6 +44,8 @@ _SPANISH_NAMES = {
 BOOKS = { name:BBB for BBB, names in _NAMES.items() for name in names.split() }
 SPANISH_BOOKS = { name:BBB for BBB, names in _SPANISH_NAMES.items() for name in names.split() }
 SINGLE_CHAPTER = {'OBA', 'PHM', 'JN2', 'JN3', 'JDE'}
+# How many chapters each book has, for references with Roman numerals (where e.g. ‘Phil. c. 2’ may mean chapter 2 of another book called Phil.)
+CHAPTER_COUNTS = dict( zip( _NAMES, (50,40,27,36,34,24,21,4,31,24,22,25,29,36,10,13,10,42,150,31,12,8,66,52,5,48,12,14,3,9,1,4,7,3,3,3,2,14,4,28,16,24,21,28,16,16,13,6,6,4,4,5,3,6,4,3,1,13,5,5,3,5,1,1,1,22) ) )
 
 _NUMBERED = r'(?:[1-3]|I{1,3})\s*'
 _NAME = r'[A-Z][a-z]+(?:\s+of\s+(?:Songs|Solomon))?'
@@ -53,6 +55,8 @@ _NEXT_BOOK = r'(?!\s*[A-Z][a-z]+\.?\s+\d)' # A later number that starts another 
 REFERENCE_RE = re.compile( rf'\b(?P<book>(?:{_NUMBERED})?{_NAME})\.?\s+(?P<ranges>{_RANGE}(?:\s*[,;]\s*{_RANGE}{_NEXT_BOOK})*)' )
 SPANISH_REFERENCE_RE = re.compile( rf'(?<!\w)(?P<book>(?:{_NUMBERED})?{_SPANISH_NAME})\.?\s+(?P<ranges>{_RANGE}(?:\s*[,;]\s*{_RANGE}{_NEXT_BOOK})*)' )
 BARE_RE = re.compile( rf'(?<![\w:.])(?P<ranges>\d{{1,3}}:\d{{1,3}}[a-c]?(?:\s*[-–]\s*\d{{1,3}}(?::\d{{1,3}})?[a-c]?)?(?:\s*[,;]\s*{_RANGE}{_NEXT_BOOK})*)(?![\w:])' )
+_ROMAN_PART = r'[ivxlc]{1,8}\.\s*\d{1,3}(?:\s*[-–]\s*\d{1,3})?(?:\s*,\s*\d{1,3}(?:\s*[-–]\s*\d{1,3})?)*' # e.g., ‘xii. 14, 15’
+ROMAN_RE = re.compile( rf'\b(?P<book>(?:{_NUMBERED})?{_NAME})\.?\s+(?P<ranges>{_ROMAN_PART}(?:\s*;\s*{_ROMAN_PART}{_NEXT_BOOK})*)(?![\w])' )
 VERSES_RE = re.compile( r'\((?P<ranges>\d{1,2}(?:\s*[-–]\s*\d{1,2})?(?:\s*,\s*\d{1,2}(?:\s*[-–]\s*\d{1,2})?)*)\)' ) # e.g., (1-2), in a one-chapter book
 
 
@@ -62,6 +66,28 @@ def book_code( name:str, language:str='eng' ) -> str|None:
     return BOOKS.get( key )
 
 _UNACCENTED = str.maketrans( 'áéíóúü', 'aeiouu' )
+
+
+def roman( numeral:str ) -> int|None:
+    """ The value of a Roman numeral in lower case (e.g., ‘xliv’ → 44), or None if it isn't one written in the usual way """
+    values = {'i':1, 'v':5, 'x':10, 'l':50, 'c':100}
+    total = sum( -values[letter] if values[letter] < values.get( later, 0 ) else values[letter] for letter, later in zip( numeral, numeral[1:] + ' ' ) )
+    written, rest = '', total # (Written again in the usual way, to compare)
+    for value, letters in ((100,'c'), (90,'xc'), (50,'l'), (40,'xl'), (10,'x'), (9,'ix'), (5,'v'), (4,'iv'), (1,'i')):
+        count, rest = divmod( rest, value )
+        written += letters * count
+    return total if total and written == numeral else None
+
+
+def _roman_ranges( BBB:str, ranges:str ) -> str|None:
+    """ ‘v. 21, 22; vi. 2’ → ‘5:21, 22; 6:2’ (or None if a chapter isn't in the book) """
+    parts = []
+    for part in re.split( r'\s*;\s*', ranges.strip() ):
+        numeral, verses = part.split( '.', 1 )
+        chapter = roman( numeral )
+        if chapter is None or chapter > CHAPTER_COUNTS[BBB]: return None
+        parts.append( f'{chapter}:{verses.strip()}' )
+    return '; '.join( parts )
 
 
 def _passages( BBB:str, ranges:str ) -> list:
@@ -100,6 +126,12 @@ def find( text:str, context:str|None=None, language:str='eng' ) -> list:
         if not BBB: continue
         passages = _passages( BBB, match.group( 'ranges' ) )
         if passages: found.append( (match.start(), match.end(), passages) ); taken.append( (match.start(), match.end()) )
+    if language != 'spa':
+        for match in ROMAN_RE.finditer( text ):
+            BBB = book_code( match.group( 'book' ) )
+            ranges = _roman_ranges( BBB, match.group( 'ranges' ) ) if BBB else None
+            if ranges and (passages := _passages( BBB, ranges )) and not any( start < match.end() and match.start() < end for start, end in taken ):
+                found.append( (match.start(), match.end(), passages) ); taken.append( (match.start(), match.end()) )
     if context:
         outside = lambda match: not any( start <= match.start() < end for start, end in taken )
         for match in BARE_RE.finditer( text ):

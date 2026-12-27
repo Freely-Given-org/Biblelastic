@@ -7,8 +7,16 @@ Books (EPUB files): each top-level item of the book's table of contents becomes 
 - Bible references in the text (see references.py) become ‘cites’ anchors. A heading that names a passage (e.g., ‘Mark 1:1-20’,
   or ‘1:21-28 Jesus heals’ in a chapter about Mark) makes the text under it, up to the next heading of the same or a higher level, ‘about’ that passage.
 - Footnote markers in the text are left out; the notes themselves are kept, as paragraphs of their own.
+- Project Gutenberg's header and footer (its licence), and Wikisource's licence banners, are left out; Wikisource's verse numbers are kept, with a space after each.
+
+A book's `epub` settings in the registry can leave items of its contents out (`skip`, with any `*` in a label matching anything, e.g., ‘INDEX OF *’),
+move notes from the end of the book to just after the paragraph that first refers to each (`notes = "inline"`, for a book whose notes are all at its end),
+give titles in capitals capital letters only at the start of words (`titles = "capitalised"`: ‘THE EPISTLE OF POLYCARP.’ → ‘The Epistle of Polycarp’),
+and keep items as one entry each, with the items under them as headings (`whole`, by their titles as they're shown, e.g., ‘The Epistle to Diognetus’, rather than an entry for each chapter;
+where an item and one under it have the same title, the lower one is kept whole).
 """
 import collections
+import fnmatch
 import html
 import html.parser
 import posixpath
@@ -27,6 +35,10 @@ VOLUME_ITEM_RE = re.compile( r'(?:(?:Scene|Canto)\s+(?:[IVXLC]+|\d+)|(?:[IVXLC]+
 # An item with items under it whose whole text is longer than this (in characters) is divided into them, even if its own page has more than its title
 LONG_ITEM = 200_000
 NOTE_CONTAINERS = {'aside', 'dl'} # Footnotes are in these (with epub:type="footnote", or a footnote class)
+NOTE_MARKER_RE = re.compile( r'\[?\d+\]?' ) # A footnote marker's text, e.g., ‘[12]’ (Project Gutenberg's)
+BOILERPLATE = {'pg-boilerplate', 'licenseContainer'} # The classes of Project Gutenberg's header and footer, and of Wikisource's licence banners
+VERSE_NUMBER = 'wst-verse' # The class of Wikisource's verse numbers
+SMALL_WORDS = {'a', 'an', 'and', 'as', 'at', 'by', 'for', 'from', 'in', 'into', 'near', 'of', 'on', 'or', 'the', 'to', 'upon', 'with'}
 
 
 class Block:
@@ -34,6 +46,7 @@ class Block:
         self.tag, self.ids = tag, ids
         self.parts = [] # (text, italic, heading-like)
         self.note = False
+        self.markers = [] # The targets of the footnote markers in it (e.g., ‘notes.xhtml#f12’)
         self.first = False # The first block of its file (a book's files are often one per chapter, section, or e.g., prayer)
 
     @property
@@ -42,9 +55,10 @@ class Block:
 
 class _Reader( html.parser.HTMLParser ):
     """ Reads one XHTML file of a book into blocks """
-    def __init__( self, styles:dict ) -> None:
+    def __init__( self, styles:dict, name:str='' ) -> None:
         super().__init__( convert_charrefs=True )
         self.styles = styles # class → (bold, size in points, italic)
+        self.name = name # The file's name in the book, for the targets of its footnote markers
         self.blocks, self.stack, self.block, self.pendingIds = [], [], None, []
 
     def _inside( self, tags:set ) -> bool: return any( tag in tags for tag, _attributes in self.stack )
@@ -73,8 +87,15 @@ class _Reader( html.parser.HTMLParser ):
     def handle_data( self, data:str ) -> None:
         data = data.replace( '\u00ad', '' ).replace( '\u200b', '' ) # Soft hyphens and zero-width spaces are only hints for line breaking
         if self._inside( SKIPPED ) or not data: return
-        # Footnote markers: a superscript link (the notes themselves are kept where they are)
-        if any( tag == 'a' and ('noteref' in attributes.get( 'epub:type', '' ) or 'note' in attributes.get( 'href', '' )) for tag, attributes in self.stack ) and self._inside( {'sup'} ):
+        if any( BOILERPLATE & set( attributes.get( 'class', '' ).split() ) for _tag, attributes in self.stack ): return
+        if any( VERSE_NUMBER in attributes.get( 'class', '' ).split() for _tag, attributes in self.stack ): data = data.strip() + ' ' # (A verse's number, which is run into its text)
+        # Footnote markers: a superscript link (the notes themselves are kept where they are), e.g., ‘<sup><a href="#n1">1</a></sup>’ or Project Gutenberg's ‘<a href="…#f1"><sup>[1]</sup></a>’
+        links = [ attributes for tag, attributes in self.stack if tag == 'a' ]
+        if links and self._inside( {'sup'} ) and ('noteref' in links[-1].get( 'epub:type', '' ) or 'note' in links[-1].get( 'href', '' )
+                                                  or ('#' in links[-1].get( 'href', '' ) and NOTE_MARKER_RE.fullmatch( data.strip() ))):
+            if self.block is not None:
+                href = html.unescape( links[-1].get( 'href', '' ) )
+                self.block.markers.append( posixpath.normpath( posixpath.join( posixpath.dirname( self.name ), href ) ) if not href.startswith( '#' ) else f'{self.name}{href}' )
             return
         if self.block is None:
             if not data.strip(): return
@@ -132,7 +153,7 @@ def read_epub( path:str ) -> tuple:
             name = manifest.get( item_id )
             if not name or not name.endswith( ('.html', '.xhtml', '.htm') ): continue
             positions[name] = len(blocks)
-            reader = _Reader( styles )
+            reader = _Reader( styles, name )
             reader.feed( book.read( name ).decode( 'utf-8', 'replace' ) )
             reader.close()
             if reader.blocks: reader.blocks[0].first = True
@@ -145,6 +166,7 @@ def read_epub( path:str ) -> tuple:
         ncxName = next( (name for name in manifest.values() if name.endswith( '.ncx' )), None )
         if ncxName:
             ncx = book.read( ncxName ).decode( 'utf-8' )
+            ncx = ncx[:ncx.find( '</navMap>' )] if '</navMap>' in ncx else ncx # (Not its list of the printed book's pages)
             ncxFolder = posixpath.dirname( ncxName )
             depth = 0
             for match in re.finditer( r'<navPoint\b|</navPoint>|<navLabel>\s*<text>(.*?)</text>\s*</navLabel>\s*<content\s+src="([^"]*)"', ncx, re.DOTALL ):
@@ -153,8 +175,65 @@ def read_epub( path:str ) -> tuple:
                 else:
                     target = posixpath.normpath( posixpath.join( ncxFolder, html.unescape( match.group( 2 ) ) ) )
                     index = positions.get( target, positions.get( target.split( '#' )[0] ) )
-                    if index is not None: contents.append( (depth, usfm.WHITESPACE_RE.sub( ' ', html.unescape( match.group( 1 ) ) ).strip(), index) )
+                    label = usfm.WHITESPACE_RE.sub( ' ', html.unescape( match.group( 1 ) ) ).strip()
+                    label = re.sub( r'\s*\[\d+\]$', '', label ) # (Without a footnote's marker)
+                    if index is not None: contents.append( (depth, label, index) )
+        # Which block each footnote is
+        noteIds = { position:index for position, index in positions.items() if '#' in position and index < len(blocks) and blocks[index].note }
+        for block in blocks: block.markers = [ noteIds[marker] for marker in block.markers if marker in noteIds ]
     return blocks, contents
+
+
+def capitalised( title:str ) -> str:
+    """
+    A title with its words in capitals given capital letters only at their start (but small words none), without a full stop at its end,
+    e.g., ‘THE EPISTLE OF IGNATIUS TO THE SMYRNÆANS.’ → ‘The Epistle of Ignatius to the Smyrnæans’, or ‘COMMANDMENT FIRST. On Faith in God.’ → ‘Commandment First. On Faith in God’
+    """
+    words = iter( range( 1_000 ) )
+    def word( match:re.Match ) -> str:
+        text = match.group( 0 )
+        if re.search( r'[^\W\d_]', text ) and text != text.upper(): next( words ); return text # (Not in capitals)
+        if re.fullmatch( r'[IVXLC]+', text ) and text not in ('CIVIL', 'LIVID', 'VIC'): next( words ); return text # A Roman numeral
+        lower = text.lower()
+        starts = not next( words ) or title[:match.start()].rstrip().endswith( ('.', ':', '—', '(') ) # (The first word, or one after a full stop, e.g., ‘Appendix. The …’)
+        return lower if not starts and lower in SMALL_WORDS else lower[:1].upper() + lower[1:]
+    return re.sub( r"[^\W\d_]+(?:'[^\W\d_]+)?", word, title ).rstrip( '.' )
+
+
+def inline_notes( blocks:list, contents:list ) -> tuple:
+    """ (blocks, contents) with each footnote (and any paragraphs that continue it) moved to just after the paragraph that first refers to it """
+    moved, after = set(), collections.defaultdict( list ) # after: block index → the blocks of the notes that go after it
+    for index, block in enumerate( blocks ):
+        for note in block.markers:
+            if note in moved or note == index: continue
+            end = note + 1
+            while end < len(blocks) and blocks[end].note and not blocks[end].ids: end += 1 # (A paragraph that continues the note: the next note has an id)
+            for part in range( note, end ): moved.add( part )
+            after[index].extend( range( note, end ) )
+    order = []
+    def place( index:int ) -> None:
+        order.append( index )
+        for part in after.get( index, [] ): place( part )
+    for index in range( len(blocks) ):
+        if index not in moved: place( index )
+    newIndex = { old:new for new, old in enumerate( order ) }
+    # (An item of the contents that pointed to a note that was moved points to the next block that wasn't)
+    def kept( index:int ) -> int:
+        while index < len(blocks) and index in moved: index += 1
+        return newIndex.get( index, len(order) )
+    return [ blocks[index] for index in order ], [ (depth, label, kept( index )) for depth, label, index in contents ]
+
+
+def skip_items( blocks:list, contents:list, patterns:list ) -> tuple:
+    """ (blocks, contents) without the items of the contents whose labels match any of the patterns (and the items under them) """
+    dropped = set()
+    for number, (depth, label, index) in enumerate( contents ):
+        if any( fnmatch.fnmatchcase( label, pattern ) for pattern in patterns ):
+            end = next( (later for laterDepth, _label, later in contents[number+1:] if laterDepth <= depth), len(blocks) )
+            dropped.update( range( index, end ) )
+    kept = [ index for index in range( len(blocks) ) if index not in dropped ]
+    newIndex = { old:new for new, old in enumerate( kept ) }
+    return [ blocks[index] for index in kept ], [ (depth, label, newIndex[index]) for depth, label, index in contents if index not in dropped and index in newIndex ]
 
 
 class BookParser( items._Parser ):
@@ -200,7 +279,7 @@ class BookParser( items._Parser ):
             for passage in passages: self.parsed.anchors.append( (word_at( first ), word_at( max( first, last - 1 ) ) + 1, 'cites', passage) )
 
 
-def entry_items( contents:list, blocks:list ) -> tuple:
+def entry_items( contents:list, blocks:list, whole:list|None=None ) -> tuple:
     """
     (starts, headings) for a book's table of contents: { block index: title } where each entry starts, and { block index: heading level } for the items below them.
     Each top-level item is an entry, except one with items under it whose own text is only its title (e.g., a page that only says ‘Book I’, or ‘Part I’ and
@@ -211,6 +290,7 @@ def entry_items( contents:list, blocks:list ) -> tuple:
     A scene or canto, or an item labelled with a number and a title, gets the name of the act or book that it's in (e.g., ‘Act I, Scene II’, or ‘Book II, 1: Expostulation’
     in a hymnbook whose books each number their hymns from 1), or else of the item it's under (‘Mutability, Canto VI’).
     An item with items under it that's very long (over LONG_ITEM characters) is divided into them too, and its own page (e.g., a proem) goes with the first of them.
+    An item whose title matches one of the `whole` patterns isn't divided (unless one under it matches too).
     Entries that would have the same title get the label of the item they're under (‘PART ONE, THE FIRST STAGE’ and ‘PART TWO, THE FIRST STAGE’).
     """
     simple = lambda text: re.sub( r'\W', '', text ).casefold()
@@ -237,6 +317,8 @@ def entry_items( contents:list, blocks:list ) -> tuple:
         """ The text of an item's own page (before the items under it), or None if it has none under it """
         _depth, _label, index, children = node
         return [ block.text for block in blocks[index:children[0][2]] if block.text.strip() ] if children and children[0][2] >= index else None
+    matches = lambda label: any( fnmatch.fnmatchcase( label, pattern ) for pattern in whole or [] )
+    def kept_whole( node:tuple ) -> bool: return matches( node[1] ) and not any( matches( descendant[1] ) for descendant in descendants( node ) )
     def visit( node:tuple, top:bool, prefix:str='', likeSiblings:bool=False, collection:bool=False, volume:str='', parent:str='' ) -> None:
         depth, label, index, children = node
         if re.fullmatch( r'[IVXLC]+|\d+', label.strip().rstrip( '.' ) ) and prefix: label = f'{prefix}, {label.strip()}' # e.g., ‘Book I, III’ for chapter III of Book I
@@ -244,7 +326,7 @@ def entry_items( contents:list, blocks:list ) -> tuple:
         volume = VOLUME_RE.match( label ).group( 0 ) if VOLUME_RE.match( label ) else volume
         own = own_text( node )
         # (Where one of its siblings is only a title page, one whose own page is short, e.g., with an epigraph too, is split in the same way)
-        if own is not None and (title_page( own, node[1], top ) or (likeSiblings and sum( len(text.strip()) for text in own ) <= 600)
+        if own is not None and not kept_whole( node ) and (title_page( own, node[1], top ) or (likeSiblings and sum( len(text.strip()) for text in own ) <= 600)
                                 or sum( len(block.text) for block in blocks[index:ends[id(node)]] ) > LONG_ITEM):
             before = set( starts )
             split = any( own_text( child ) is not None and title_page( own_text( child ), child[1], False ) for child in children )
@@ -264,12 +346,16 @@ def entry_items( contents:list, blocks:list ) -> tuple:
     return starts, headings
 
 
-def parse( path:str, context:str|None=None, language:str='eng' ) -> tuple:
-    """ Returns (parsed items, table of contents) for a book, with one entry for each top-level item of its contents """
+def parse( path:str, context:str|None=None, language:str='eng', settings:dict|None=None ) -> tuple:
+    """ Returns (parsed items, table of contents) for a book, with one entry for each top-level item of its contents (see the module's description for its settings) """
+    settings = settings or {}
     blocks, contents = read_epub( path )
+    if settings.get( 'notes' ) == 'inline': blocks, contents = inline_notes( blocks, contents )
+    if settings.get( 'skip' ): blocks, contents = skip_items( blocks, contents, settings['skip'] )
+    if settings.get( 'titles' ) == 'capitalised': contents = [ (depth, capitalised( label ), index) for depth, label, index in contents ]
     parser = BookParser( context, language )
     tokens = parser.doc.tokens
-    starts, headings = entry_items( contents, blocks )
+    starts, headings = entry_items( contents, blocks, settings.get( 'whole' ) )
     if 0 not in starts: starts[0] = 'Front matter'
     names, entry, entryStart, entryTitle = 0, None, 0, ''
     def finish_entry() -> None:

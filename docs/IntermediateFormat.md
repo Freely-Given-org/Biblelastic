@@ -338,12 +338,18 @@ An item with items under it whose text is longer than 200,000 characters is divi
 (e.g., each book of *The Faerie Queene* begins with a proem, which goes with its first canto). Entries that would have the same title take the name of the item they're under
 (‘PART ONE, THE FIRST STAGE’ and ‘PART TWO, THE FIRST STAGE’ in *The Pilgrim's Progress*).
 A half-title page's subtitle may be up to 200 characters long, as in *The Portent*.
+A book's `epub` settings in the registry can change this: `skip` leaves items of its contents out (by their labels there, with `*` matching anything, e.g., ‘INDEX OF *’),
+`notes = "inline"` moves each note from the end of the book to just after the paragraph that first refers to it (with any paragraphs that continue it),
+`titles = "capitalised"` gives words in capitals capital letters only at their start (‘THE EPISTLE OF POLYCARP.’ → ‘The Epistle of Polycarp’), and
+`whole` keeps items as one entry each, with the items under them as headings (by their titles as shown, e.g., ‘The Epistle to Diognetus’, rather than an entry for each of its twelve short chapters).
 
 - **Paragraphs** are the book's blocks (paragraphs, list items, table cells), styled `h1`–`h3` (headings), `p`, `li`, or `note` (footnotes and endnotes;
-    the footnote markers in the text are left out). A heading is an h1–h6 element, a block that the contents points to below its top level,
+    the footnote markers in the text are left out, including Project Gutenberg's ‘[1]’ links). Project Gutenberg's header and footer (its licence),
+    its list of the printed book's pages, and Wikisource's licence banners are left out, and Wikisource's verse numbers (‘1There are two ways’) get a space after them. A heading is an h1–h6 element, a block that the contents points to below its top level,
     or a block whose text the book's stylesheet makes bold and large (that's how some word processors mark headings).
     A short line that starts one of the book's files, and isn't a sentence, is a heading too: e.g., each prayer in *Praying the Bible Together* is a file that starts ‘God of Grace,’.
-- **Bible references** in the text are found by `references.py` and become `cites` anchors: e.g., ‘John 3:16’, ‘2 Tim. 3:1–9’, ‘Rom 8:28, 31-39; 9:1’, ‘Mark 2-3:6’, or ‘Jude 5’.
+- **Bible references** in the text are found by `references.py` and become `cites` anchors: e.g., ‘John 3:16’, ‘2 Tim. 3:1–9’, ‘Rom 8:28, 31-39; 9:1’, ‘Mark 2-3:6’, or ‘Jude 5’,
+    or with chapters in Roman numerals, as older books have them, e.g., ‘Eph. v. 21’ or ‘Num. xii. 14, 15; xiii. 2’ (only where the book has that many chapters: ‘Phil. c. 2’ is a chapter of something else).
     A book's name only counts when a number follows it (so ‘the Mark of a True Disciple’ isn't a reference). The registry's `context_book` is the Bible book
     that bare references (e.g., ‘(1:21-28)’, or ‘(1-2)’ for a one-chapter book) are in.
     References in a chapter or under a heading that's a list (an index, contents, bibliography, glossary, or abbreviations) aren't counted as citations,
@@ -431,6 +437,16 @@ Sixty-two more are public-domain classics from [Standard Ebooks](https://standar
 | `SaintJoan` *Saint Joan* (George Bernard Shaw, 1923) | `book` | 52 | 57,000 | none |
 | `Manalive` *Manalive* (G. K. Chesterton, 1912) | `book` | 13 | 59,000 | none |
 | `ScarletLetter` *The Scarlet Letter* (Nathaniel Hawthorne, 1850) | `book` | 30 | 85,000 | none |
+
+Two are the apostolic fathers, the earliest Christian writings after the New Testament: one from [Project Gutenberg](https://www.gutenberg.org) and one from [Wikisource](https://en.wikisource.org):
+
+| Edition | Kind | Entries | Words | Anchors |
+| --- | --- | --- | --- | --- |
+| `ApostolicFathers` *The Writings of the Apostolic Fathers* (translated by Alexander Roberts, James Donaldson and Frederick Crombie, 1870: *1* and *2 Clement*, Polycarp to the Philippians, the *Martyrdom of Polycarp*, *Barnabas*, Ignatius's letters (the shorter and longer versions, chapter by chapter, and the Syriac, and the spurious ones), the *Martyrdom of Ignatius*, the *Epistle to Diognetus*, the *Shepherd of Hermas*, and Papias's fragments, each with its introductory notice) | `book` | 67 | 151,000 | 960 `cites` (nearly all in its notes, like ‘Eph. v. 21’) |
+| `Didache` *The Didache, or Teaching of the Apostles* (translated by J. B. Lightfoot, 1891: one entry, with its sixteen chapters as headings and its verses numbered) | `book` | 1 | 3,200 | none |
+
+The Apostolic Fathers' 1,900 notes are all at the end of Project Gutenberg's EPUB (after its indexes, which are left out), so `notes = "inline"` puts each after its paragraph.
+The Didache isn't in it (it was found in 1873). Wikisource's export of Lightfoot's translation (`download` is https://ws-export.wmcloud.org/) has a title page and a list of contributors, which are skipped.
 
 The other fifty-seven are every English or Spanish book in that library that's CC0 or in the public domain and has an EPUB. They're in `pipeline/books-freely-giving.toml`
 (which `sources.toml` includes), written by

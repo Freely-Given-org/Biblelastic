@@ -318,7 +318,7 @@ def ingest_ubs( entry:dict, output:Path, sourceRoot:Path ) -> dict:
 
 def ingest_book( edition:dict, path:str, outputFolder:str ) -> dict:
     """ Worker: a book (EPUB), with one entry for each top-level item of its contents """
-    parsed, _contents = epub.parse( path, edition.get( 'context_book' ), edition.get( 'language', 'eng' ) )
+    parsed, _contents = epub.parse( path, edition.get( 'context_book' ), edition.get( 'language', 'eng' ), edition.get( 'epub' ) )
     return write_items( parsed, 'Chapter', [Path( path ).name], hashlib.sha256( Path( path ).read_bytes() ).hexdigest(), outputFolder, edition['script'] )
 
 

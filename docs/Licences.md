@@ -268,6 +268,25 @@ Left out: Luther's commentary (some of its translations are from the Holman edit
 the Family Bible Notes (whose authors and source aren't given); *The Fourfold Gospel* and Darby's notes (their RawCom modules, in GBF markup, can't be read yet); and Robertson's *Word Pictures*
 and the King Comments (copyrighted).
 
+## The apostolic fathers (added 27 December 2026)
+
+Neither is in the English starter set. Each was checked at its source on 27 December 2026.
+
+| Work | Registry | Where its source says so | What it says |
+| --- | --- | --- | --- |
+| `ApostolicFathers` *The Writings of the Apostolic Fathers* (*Ante-Nicene Christian Library*, volume 1; Edinburgh: T. & T. Clark, 1870), translated by Alexander Roberts (died 1901), James Donaldson (died 1915) and Frederick Crombie (died 1889) | Public domain | Project Gutenberg's page for eBook 77576 (https://www.gutenberg.org/ebooks/77576) | ‘Public domain in the USA’; produced by David King and the Online Proofreading Team at www.pgdp.net from the Internet Archive's scans (released 30 December 2025) |
+| `Didache` *The Didache, or Teaching of the Apostles*, translated by J. B. Lightfoot (died 1889) in *The Apostolic Fathers* (edited by J. R. Harmer, died 1944; 1891) | Public domain | Wikisource's page (https://en.wikisource.org/wiki/Didache_(Lightfoot_translation)) | `{{PD-old-100}}`: ‘published before January 1, 1931, and is in the public domain worldwide because the author died at least 100 years ago’ |
+
+Things to weigh when they're checked: every translator died over 70 years ago, so both are in the public domain everywhere, not only in the US.
+Project Gutenberg's licence (with its trademark) goes with its own files; its terms say that once the licence and all references to Project Gutenberg are taken away,
+the text can be used for anything. The module has neither its header nor its licence, and its copyright line credits the transcribers (David King and Distributed Proofreaders)
+rather than Project Gutenberg. The registry's `source` is still Project Gutenberg's page, as a record of where it came from: it isn't in the module, but the website's *Books* page links the book's title to it.
+Wikisource's export says that its e-books may be used under CC BY-SA 4.0 or the GFDL, but that's for Wikisource's own work on them: the text is Lightfoot's, which is in the public domain,
+and the page's transcription isn't creative work. That page isn't checked against a scan on Wikisource; its translation is the one in Lightfoot and Harmer's book.
+
+Not used: CCEL's text of Lightfoot and Harmer's whole book (CCEL refuses scripts, and claims copyright on its formatting), Gutenberg's Didache (eBook 42053, Hitchcock and Brown's of 1884,
+an older transcription with the printed book's line numbers and broken words), and CrossWire's `Didache` module (it's the Greek text, from Kirsopp Lake's edition, with Strong's numbers).
+
 ## The books (62)
 
 Every book's page on books.freely.giving gives CC0 (that's how the survey chose them; the five in `sources.toml` were checked by hand when they were added),
