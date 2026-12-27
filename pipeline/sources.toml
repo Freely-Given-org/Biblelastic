@@ -2098,6 +2098,68 @@ redistributable = true
 licence_verified = true
 starter = false
 
+# Justin Martyr and Irenaeus: from Wikisource's transcription of the Ante-Nicene Christian Library (added 28 December 2026)
+#   epub: as above, with rename (other titles for items of the contents) and headings (paragraphs that are headings, by their text, e.g., ‘Chap. ii.—Justice demanded.’).
+[[edition]]
+id = "JustinFirstApology"
+kind = "book"
+name = "The First Apology of Justin Martyr"
+author = "Justin Martyr (translated by Marcus Dods)"
+language = "eng"
+script = "Latn"
+versification = "eng"
+format = "EPUB"
+epub = { skip = ["Title page", "About"], notes = "inline", headings = ["Chap. *", "THE FIRST APOLOGY OF JUSTIN."], rename = { "Ante-Nicene Christian Library — The First Apology of Justin Martyr" = "The First Apology" } }
+source = "https://en.wikisource.org/wiki/Ante-Nicene_Christian_Library/The_First_Apology_of_Justin_Martyr"
+download = "https://ws-export.wmcloud.org/?format=epub-3&lang=en&page=Ante-Nicene_Christian_Library/The_First_Apology_of_Justin_Martyr&images=false"
+files = ["Biblelastic/build/downloads/wikisource/Justin_FirstApology.epub"]
+copyright = "The First Apology of Justin Martyr (about AD 155), translated by Marcus Dods in The Writings of Justin Martyr and Athenagoras (Ante-Nicene Christian Library, volume 2; Edinburgh: T. & T. Clark, 1867): public domain. The text is Wikisource's transcription."
+licence = "Public domain"
+changes = "Converted to the Biblelastic module format by Freely-Given.org, with each footnote after the paragraph that refers to it, and without Wikisource's title page, licence notice, or list of contributors."
+redistributable = true
+licence_verified = true
+starter = false
+
+[[edition]]
+id = "JustinTrypho"
+kind = "book"
+name = "Justin Martyr’s Dialogue with Trypho"
+author = "Justin Martyr (translated by George Reith)"
+language = "eng"
+script = "Latn"
+versification = "eng"
+format = "EPUB"
+epub = { skip = ["Title page", "About"], notes = "inline", headings = ["Chap. *"], rename = { "Ante-Nicene Christian Library — Dialogue with Trypho" = "Dialogue with Trypho" } }
+source = "https://en.wikisource.org/wiki/Ante-Nicene_Christian_Library/Dialogue_with_Trypho"
+download = "https://ws-export.wmcloud.org/?format=epub-3&lang=en&page=Ante-Nicene_Christian_Library/Dialogue_with_Trypho&images=false"
+files = ["Biblelastic/build/downloads/wikisource/Justin_Trypho.epub"]
+copyright = "Justin Martyr's Dialogue with Trypho, a Jew (about AD 160), translated by George Reith in The Writings of Justin Martyr and Athenagoras (Ante-Nicene Christian Library, volume 2; Edinburgh: T. & T. Clark, 1867): public domain. The text is Wikisource's transcription."
+licence = "Public domain"
+changes = "Converted to the Biblelastic module format by Freely-Given.org, with each footnote after the paragraph that refers to it, and without Wikisource's title page, licence notice, or list of contributors."
+redistributable = true
+licence_verified = true
+starter = false
+
+[[edition]]
+id = "AgainstHeresies"
+kind = "book"
+name = "Irenaeus Against Heresies"
+author = "Irenaeus of Lyons (translated by Alexander Roberts and W. H. Rambaut)"
+language = "eng"
+script = "Latn"
+versification = "eng"
+format = "EPUB"
+epub = { skip = ["Title page", "About", "Ante-Nicene Christian Library — *"], notes = "inline", headings = ["Chap. *"] }
+source = "https://en.wikisource.org/wiki/Ante-Nicene_Christian_Library/Against_Heresies_(Iren%C3%A6us)"
+download = "https://ws-export.wmcloud.org/?format=epub-3&lang=en&page=Ante-Nicene_Christian_Library/Against_Heresies_(Iren%C3%A6us)&images=false"
+files = ["Biblelastic/build/downloads/wikisource/Irenaeus_AgainstHeresies.epub"]
+copyright = "Irenaeus, Against Heresies (about AD 180), translated by Alexander Roberts and W. H. Rambaut in The Writings of Irenæus (Ante-Nicene Christian Library, volumes 5 and 9; Edinburgh: T. & T. Clark, 1868–1869): public domain. The text is Wikisource's transcription."
+licence = "Public domain"
+changes = "Converted to the Biblelastic module format by Freely-Given.org, with each of its five books as an entry, each footnote after the paragraph that refers to it, and without Wikisource's title page, list of the books, licence notice, or list of contributors."
+redistributable = true
+licence_verified = true
+starter = false
+
 # Commentaries on the verses of the Bible from CrossWire (added 28 November 2026)
 [[edition]]
 id = "MHC"

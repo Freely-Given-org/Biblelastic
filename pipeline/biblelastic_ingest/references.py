@@ -56,7 +56,7 @@ REFERENCE_RE = re.compile( rf'\b(?P<book>(?:{_NUMBERED})?{_NAME})\.?\s+(?P<range
 SPANISH_REFERENCE_RE = re.compile( rf'(?<!\w)(?P<book>(?:{_NUMBERED})?{_SPANISH_NAME})\.?\s+(?P<ranges>{_RANGE}(?:\s*[,;]\s*{_RANGE}{_NEXT_BOOK})*)' )
 BARE_RE = re.compile( rf'(?<![\w:.])(?P<ranges>\d{{1,3}}:\d{{1,3}}[a-c]?(?:\s*[-–]\s*\d{{1,3}}(?::\d{{1,3}})?[a-c]?)?(?:\s*[,;]\s*{_RANGE}{_NEXT_BOOK})*)(?![\w:])' )
 _ROMAN_PART = r'[ivxlc]{1,8}\.\s*\d{1,3}(?:\s*[-–]\s*\d{1,3})?(?:\s*,\s*\d{1,3}(?:\s*[-–]\s*\d{1,3})?)*' # e.g., ‘xii. 14, 15’
-ROMAN_RE = re.compile( rf'\b(?P<book>(?:{_NUMBERED})?{_NAME})\.?\s+(?P<ranges>{_ROMAN_PART}(?:\s*;\s*{_ROMAN_PART}{_NEXT_BOOK})*)(?![\w])' )
+ROMAN_RE = re.compile( rf'\b(?P<book>(?:{_NUMBERED})?{_NAME})\.?\s+(?P<ranges>{_ROMAN_PART}(?:\s*;\s*{_ROMAN_PART}{_NEXT_BOOK})*)(?:(?![\w])|(?=ff?\b))' ) # (‘xviii. 18f.’ is taken as only verse 18, as ‘18:18f.’ is)
 VERSES_RE = re.compile( r'\((?P<ranges>\d{1,2}(?:\s*[-–]\s*\d{1,2})?(?:\s*,\s*\d{1,2}(?:\s*[-–]\s*\d{1,2})?)*)\)' ) # e.g., (1-2), in a one-chapter book
 
 

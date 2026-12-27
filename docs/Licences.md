@@ -287,6 +287,23 @@ and the page's transcription isn't creative work. That page isn't checked agains
 Not used: CCEL's text of Lightfoot and Harmer's whole book (CCEL refuses scripts, and claims copyright on its formatting), Gutenberg's Didache (eBook 42053, Hitchcock and Brown's of 1884,
 an older transcription with the printed book's line numbers and broken words), and CrossWire's `Didache` module (it's the Greek text, from Kirsopp Lake's edition, with Strong's numbers).
 
+## Justin Martyr and Irenaeus (added 28 December 2026)
+
+None is in the English starter set. Each was checked at its source on 28 December 2026.
+
+| Work | Registry | Where its source says so | What it says |
+| --- | --- | --- | --- |
+| `JustinFirstApology` *The First Apology of Justin Martyr*, translated by Marcus Dods in *The Writings of Justin Martyr and Athenagoras* (*Ante-Nicene Christian Library*, volume 2; Edinburgh: T. & T. Clark, 1867) | Public domain | Wikisource's page (https://en.wikisource.org/wiki/Ante-Nicene_Christian_Library/The_First_Apology_of_Justin_Martyr) | `{{translation license\|original={{PD-old-100}}\|translation={{PD-old-100}}}}`: the original and the translation are each ‘in the public domain worldwide because the author died at least 100 years ago’ |
+| `JustinTrypho` *Dialogue with Trypho*, translated by George Reith in the same volume | Public domain | Wikisource's page (https://en.wikisource.org/wiki/Ante-Nicene_Christian_Library/Dialogue_with_Trypho) | The same tags |
+| `AgainstHeresies` *Against Heresies*, translated by Alexander Roberts and W. H. Rambaut in *The Writings of Irenæus* (*Ante-Nicene Christian Library*, volumes 5 and 9; 1868–1869) | Public domain | Wikisource's page (https://en.wikisource.org/wiki/Ante-Nicene_Christian_Library/Against_Heresies_(Iren%C3%A6us)) | Its pages have no tag of their own; the series' page (https://en.wikisource.org/wiki/Ante-Nicene_Christian_Library) and Rambaut's author page have `{{PD-old}}` |
+
+Things weighed when they were checked: the translations were published over 150 years ago by translators who were working then, so they're in the public domain everywhere, as the Apostolic Fathers' are.
+As with the Didache, Wikisource's CC BY-SA 4.0 (or GFDL) notice in its exports is for its own work, not the text. Unlike the Didache, these pages are transcribed from scans of the printed volumes,
+and every page used is proofread (most are validated by a second person).
+
+Not used: the American edition (*Ante-Nicene Fathers*, volume 1, edited by A. Cleveland Coxe, 1885), which is also on Wikisource, because it adds Coxe's notes and
+isn't transcribed from scans there; the first edition matches the Apostolic Fathers' translation, which is from the same series.
+
 ## The books (62)
 
 Every book's page on books.freely.giving gives CC0 (that's how the survey chose them; the five in `sources.toml` were checked by hand when they were added),

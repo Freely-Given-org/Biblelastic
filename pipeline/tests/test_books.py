@@ -35,7 +35,8 @@ class ReferenceTests( unittest.TestCase ):
 
     def test_roman_chapters( self ):
         cases = { 'Eph. v. 21; 1 Pet. v. 5.':['EPH 5:21', 'PE1 5:5'], 'Num. xii. 14, 15.':['NUM 12:14', 'NUM 12:15'], 'Gen. iv. 3-8, The writer':['GEN 4:3-4:8'],
-                  'Matt. v. 3, 4; vi. 2; Mark i. 1':['MAT 5:3', 'MAT 5:4', 'MAT 6:2', 'MRK 1:1'], 'Ps. cxix. 105':['PSA 119:105'], 'John 3:16 and Rom. viii. 28':['JHN 3:16', 'ROM 8:28'] }
+                  'Matt. v. 3, 4; vi. 2; Mark i. 1':['MAT 5:3', 'MAT 5:4', 'MAT 6:2', 'MRK 1:1'], 'Ps. cxix. 105':['PSA 119:105'], 'John 3:16 and Rom. viii. 28':['JHN 3:16', 'ROM 8:28'],
+                  'Luke xviii. 18f.':['LUK 18:18'] }
         for text, expected in cases.items(): self.assertEqual( [ passage for _start, _end, passages in references.find( text ) for passage in passages ], expected, text )
         for text in ('Chap. i. 2', 'Wisd. ii. 24', 'Pol. Ep. ad Phil. c. 2', 'Gen. iiii. 2'): self.assertEqual( references.find( text ), [], text ) # (Philippians has 4 chapters)
         self.assertEqual( [ references.roman( numeral ) for numeral in ('iv', 'xliv', 'cxix', 'vx', 'iiii') ], [4, 44, 119, None, None] )
@@ -120,6 +121,23 @@ class BookTests( unittest.TestCase ):
             parsed, _contents = epub.parse( str(path) )
         tokens = parsed.doc.tokens
         self.assertEqual( ''.join( before+word+after for before,word,after,_features in tokens ), 'Chapter 11 There are two ways. 2 The way of life is this.' )
+
+    def test_wikisource_notes_and_headings( self ):
+        """ Wikisource's notes lose their links back, pictures of first letters become letters, and the `headings` and `rename` settings """
+        page = '''<html><body><div class="wst-center"><p><span class="smallcaps">Chap. i.</span>—<i>Address.</i></p></div>
+<p><span class="dropinitial"><span class="dropinitial-fl">1.</span><span class="dropinitial-initial"><a href="https://en.wikisource.org/wiki/File:Antenicene_T.jpg" class="mw-file-description"/></span></span>O the Emperor,<sup class="mw-ref reference"><a href="#cite_note-1" epub:type="noteref">[1]</a></sup> greeting.</p>
+<ol class="mw-references references"><li id="cite_note-1" epub:type="footnote"><span class="mw-cite-backlink"><a href="#cite_ref-1">↑</a></span> <span class="reference-text">Antoninus Pius.</span></li></ol></body></html>'''
+        opf = '<package><manifest><item id="a" href="a.xhtml"/><item id="ncx" href="toc.ncx"/></manifest><spine><itemref idref="a"/></spine></package>'
+        ncx = '<ncx><navMap><navPoint><navLabel><text>Ante-Nicene Christian Library — The First Apology</text></navLabel><content src="a.xhtml"/></navPoint></navMap></ncx>'
+        with tempfile.TemporaryDirectory() as folderName:
+            path = Path( folderName ) / 'book.epub'
+            with zipfile.ZipFile( path, 'w' ) as book:
+                for name, content in (('META-INF/container.xml', CONTAINER), ('OEBPS/content.opf', opf), ('OEBPS/toc.ncx', ncx), ('OEBPS/a.xhtml', page)): book.writestr( name, content )
+            parsed, _contents = epub.parse( str(path), settings={'notes':'inline', 'headings':['Chap. *'], 'rename':{'Ante-Nicene Christian Library — The First Apology':'The First Apology'}} )
+        doc = parsed.doc
+        paragraphs = [ (node[3], ''.join( ''.join( token[:3] ) for token in doc.tokens[node[1]:node[2]] ).strip()) for node in sorted( doc.nodes, key=lambda node: node[1] ) if node[0] == 'para' ]
+        self.assertEqual( paragraphs, [('h1', 'Chap. i.—Address.'), ('p', '1. TO the Emperor, greeting.'), ('note', 'Antoninus Pius.')] )
+        self.assertEqual( [ entry[4] for entry in parsed.entries ], ['The First Apology'] )
 
     def test_capitalised( self ):
         self.assertEqual( epub.capitalised( 'THE EPISTLE OF IGNATIUS TO THE SMYRNÆANS.' ), 'The Epistle of Ignatius to the Smyrnæans' )

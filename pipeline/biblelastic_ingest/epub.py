@@ -14,6 +14,9 @@ move notes from the end of the book to just after the paragraph that first refer
 give titles in capitals capital letters only at the start of words (`titles = "capitalised"`: ‘THE EPISTLE OF POLYCARP.’ → ‘The Epistle of Polycarp’),
 and keep items as one entry each, with the items under them as headings (`whole`, by their titles as they're shown, e.g., ‘The Epistle to Diognetus’, rather than an entry for each chapter;
 where an item and one under it have the same title, the lower one is kept whole).
+They can also give items of its contents other titles (`rename`, e.g., { "Ante-Nicene Christian Library — Dialogue with Trypho" = "Dialogue with Trypho" }),
+and make paragraphs that aren't in its contents headings (`headings`, by their text, e.g., ‘Chap. *’ for ‘Chap. ii.—Justice demanded.’).
+Wikisource's notes lose their links back to their markers, and its large first letters that are pictures (e.g., ‘File:Antenicene_T.jpg’) become letters.
 """
 import collections
 import fnmatch
@@ -36,7 +39,9 @@ VOLUME_ITEM_RE = re.compile( r'(?:(?:Scene|Canto)\s+(?:[IVXLC]+|\d+)|(?:[IVXLC]+
 LONG_ITEM = 200_000
 NOTE_CONTAINERS = {'aside', 'dl'} # Footnotes are in these (with epub:type="footnote", or a footnote class)
 NOTE_MARKER_RE = re.compile( r'\[?\d+\]?' ) # A footnote marker's text, e.g., ‘[12]’ (Project Gutenberg's)
-BOILERPLATE = {'pg-boilerplate', 'licenseContainer'} # The classes of Project Gutenberg's header and footer, and of Wikisource's licence banners
+BOILERPLATE = {'pg-boilerplate', 'licenseContainer', 'mw-cite-backlink'} # The classes of Project Gutenberg's header and footer, and of Wikisource's licence banners and its notes' links back to their markers
+DROP_INITIAL = 'dropinitial-initial' # The class of Wikisource's large first letters, which may be pictures, e.g., ‘File:Antenicene_T.jpg’ for ‘T’
+DROP_INITIAL_FILE_RE = re.compile( r'_([A-Z])\.(?:jpe?g|png|gif|svg)$' )
 VERSE_NUMBER = 'wst-verse' # The class of Wikisource's verse numbers
 SMALL_WORDS = {'a', 'an', 'and', 'as', 'at', 'by', 'for', 'from', 'in', 'into', 'near', 'of', 'on', 'or', 'the', 'to', 'upon', 'with'}
 
@@ -71,6 +76,10 @@ class _Reader( html.parser.HTMLParser ):
             return
         self.stack.append( (tag, attributes) )
         if attributes.get( 'id' ): self.pendingIds.append( attributes['id'] )
+        if tag == 'a' and any( DROP_INITIAL in attributes.get( 'class', '' ).split() for _tag, attributes in self.stack ):
+            letter = DROP_INITIAL_FILE_RE.search( attributes.get( 'href', '' ) )
+            if letter: # (A picture of the letter, which isn't in the text, perhaps after a paragraph's number, e.g., ‘1.’)
+                self.handle_data( (' ' if self.block is not None and self.block.text.strip() and not self.block.text[-1].isspace() else '') + letter.group( 1 ) )
         if tag in BLOCKS:
             self._finish()
             self.block = Block( tag, self.pendingIds ); self.pendingIds = []
@@ -352,7 +361,9 @@ def parse( path:str, context:str|None=None, language:str='eng', settings:dict|No
     blocks, contents = read_epub( path )
     if settings.get( 'notes' ) == 'inline': blocks, contents = inline_notes( blocks, contents )
     if settings.get( 'skip' ): blocks, contents = skip_items( blocks, contents, settings['skip'] )
+    if settings.get( 'rename' ): contents = [ (depth, settings['rename'].get( label, label ), index) for depth, label, index in contents ]
     if settings.get( 'titles' ) == 'capitalised': contents = [ (depth, capitalised( label ), index) for depth, label, index in contents ]
+    headingBlocks = { index for index, block in enumerate( blocks ) if not block.note and any( fnmatch.fnmatchcase( block.text.strip(), pattern ) for pattern in settings.get( 'headings', [] ) ) }
     parser = BookParser( context, language )
     tokens = parser.doc.tokens
     starts, headings = entry_items( contents, blocks, settings.get( 'whole' ) )
@@ -373,6 +384,7 @@ def parse( path:str, context:str|None=None, language:str='eng', settings:dict|No
         level = 0
         if block.tag in ('h1', 'h2', 'h3', 'h4', 'h5', 'h6'): level = int(block.tag[1])
         elif index in headings: level = headings[index]
+        elif index in headingBlocks: level = 2
         elif not block.note and all( large for text, _italic, large in block.parts if text.strip() ) and len(block.text) < 150: level = 3
         # A short line that starts a file, and isn't a sentence, is that file's title, e.g., ‘God of Grace,’ for a prayer in a book of them
         elif block.first and index not in starts and not block.note and len(block.text.strip()) <= 50 and not block.text.strip()[:1].islower() and not re.search( r'[.!?:;”"’)\]]$', block.text.strip() ): level = 3

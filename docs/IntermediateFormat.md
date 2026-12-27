@@ -341,11 +341,14 @@ A half-title page's subtitle may be up to 200 characters long, as in *The Porten
 A book's `epub` settings in the registry can change this: `skip` leaves items of its contents out (by their labels there, with `*` matching anything, e.g., ‘INDEX OF *’),
 `notes = "inline"` moves each note from the end of the book to just after the paragraph that first refers to it (with any paragraphs that continue it),
 `titles = "capitalised"` gives words in capitals capital letters only at their start (‘THE EPISTLE OF POLYCARP.’ → ‘The Epistle of Polycarp’), and
-`whole` keeps items as one entry each, with the items under them as headings (by their titles as shown, e.g., ‘The Epistle to Diognetus’, rather than an entry for each of its twelve short chapters).
+`whole` keeps items as one entry each, with the items under them as headings (by their titles as shown, e.g., ‘The Epistle to Diognetus’, rather than an entry for each of its twelve short chapters),
+`rename` gives items of its contents other titles (‘Ante-Nicene Christian Library — Dialogue with Trypho’ → ‘Dialogue with Trypho’), and
+`headings` makes paragraphs that aren't in its contents headings, by their text (‘Chap. *’ for Wikisource's centred chapter titles, like ‘Chap. ii.—Justice demanded.’).
 
 - **Paragraphs** are the book's blocks (paragraphs, list items, table cells), styled `h1`–`h3` (headings), `p`, `li`, or `note` (footnotes and endnotes;
     the footnote markers in the text are left out, including Project Gutenberg's ‘[1]’ links). Project Gutenberg's header and footer (its licence),
-    its list of the printed book's pages, and Wikisource's licence banners are left out, and Wikisource's verse numbers (‘1There are two ways’) get a space after them. A heading is an h1–h6 element, a block that the contents points to below its top level,
+    its list of the printed book's pages, and Wikisource's licence banners are left out, and Wikisource's verse numbers (‘1There are two ways’) get a space after them.
+    Wikisource's notes lose their links back to their markers (‘↑’), and its large first letters that are pictures (e.g., `File:Antenicene_T.jpg`) become the letters. A heading is an h1–h6 element, a block that the contents points to below its top level,
     or a block whose text the book's stylesheet makes bold and large (that's how some word processors mark headings).
     A short line that starts one of the book's files, and isn't a sentence, is a heading too: e.g., each prayer in *Praying the Bible Together* is a file that starts ‘God of Grace,’.
 - **Bible references** in the text are found by `references.py` and become `cites` anchors: e.g., ‘John 3:16’, ‘2 Tim. 3:1–9’, ‘Rom 8:28, 31-39; 9:1’, ‘Mark 2-3:6’, or ‘Jude 5’,
@@ -447,6 +450,17 @@ Two are the apostolic fathers, the earliest Christian writings after the New Tes
 
 The Apostolic Fathers' 1,900 notes are all at the end of Project Gutenberg's EPUB (after its indexes, which are left out), so `notes = "inline"` puts each after its paragraph.
 The Didache isn't in it (it was found in 1873). Wikisource's export of Lightfoot's translation (`download` is https://ws-export.wmcloud.org/) has a title page and a list of contributors, which are skipped.
+
+Three more are by the second-century apologists, from Wikisource's transcription of the same series (its first edition, checked against scans of the printed volumes):
+
+| Edition | Kind | Entries | Words | Anchors |
+| --- | --- | --- | --- | --- |
+| `JustinFirstApology` *The First Apology of Justin Martyr* (translated by Marcus Dods, 1867: one entry, with its 68 chapters as headings) | `book` | 1 | 24,000 | 95 `cites` |
+| `JustinTrypho` *Justin Martyr’s Dialogue with Trypho* (translated by George Reith, 1867: one entry, with its 142 chapters as headings) | `book` | 1 | 74,000 | 293 `cites` |
+| `AgainstHeresies` *Irenaeus Against Heresies* (translated by Alexander Roberts and W. H. Rambaut, 1868–1869: an entry for each of its five books, with their chapters as headings) | `book` | 5 | 243,000 | 1,621 `cites`, 2 `about` (chapters on ‘the words of St. Paul (2 Cor. iv. 5)’ and of Christ (Matt. vi. 24)) |
+
+Each work is one page on Wikisource, so its export has one item in its contents (*Against Heresies* has one for each book, and a list of them, which is skipped).
+Its chapters are centred paragraphs, not headings, so `headings = ["Chap. *"]` makes them headings. Their notes are references at the end of each page, which `notes = "inline"` puts after their paragraphs.
 
 The other fifty-seven are every English or Spanish book in that library that's CC0 or in the public domain and has an EPUB. They're in `pipeline/books-freely-giving.toml`
 (which `sources.toml` includes), written by
