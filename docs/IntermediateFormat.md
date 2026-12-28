@@ -343,7 +343,7 @@ A book's `epub` settings in the registry can change this: `skip` leaves items of
 `titles = "capitalised"` gives words in capitals capital letters only at their start (‘THE EPISTLE OF POLYCARP.’ → ‘The Epistle of Polycarp’), and
 `whole` keeps items as one entry each, with the items under them as headings (by their titles as shown, e.g., ‘The Epistle to Diognetus’, rather than an entry for each of its twelve short chapters),
 `rename` gives items of its contents other titles (‘Ante-Nicene Christian Library — Dialogue with Trypho’ → ‘Dialogue with Trypho’), and
-`headings` makes paragraphs that aren't in its contents headings, by their text (‘Chap. *’ for Wikisource's centred chapter titles, like ‘Chap. ii.—Justice demanded.’).
+`headings` makes short paragraphs (up to 500 characters) that aren't in its contents headings, by their text (‘Chap. *’ for Wikisource's centred chapter titles, like ‘Chap. ii.—Justice demanded.’).
 Whatever the settings, a page that only lists the items after it (Wikisource's ‘Contents’ for a book's chapters) is left out, and the items it lists go under it;
 a heading over notes that are moved (Wikisource's ‘Footnotes’) is left out, and so is a line drawn with dashes (‘————————’).
 
@@ -354,7 +354,9 @@ a heading over notes that are moved (Wikisource's ‘Footnotes’) is left out, 
     or a block whose text the book's stylesheet makes bold and large (that's how some word processors mark headings).
     A short line that starts one of the book's files, and isn't a sentence, is a heading too: e.g., each prayer in *Praying the Bible Together* is a file that starts ‘God of Grace,’.
 - **Bible references** in the text are found by `references.py` and become `cites` anchors: e.g., ‘John 3:16’, ‘2 Tim. 3:1–9’, ‘Rom 8:28, 31-39; 9:1’, ‘Mark 2-3:6’, or ‘Jude 5’,
-    or with chapters in Roman numerals, as older books have them, e.g., ‘Eph. v. 21’, ‘Num. xii. 14, 15; xiii. 2’ or ‘Luke xviii. 18f.’.
+    or with chapters in Roman numerals, as older books have them, e.g., ‘Eph. v. 21’, ‘Num. xii. 14, 15; xiii. 2’, ‘Luke xviii. 18f.’ or ‘Matt. VI. 16’
+    (but not after ‘Hist.’ or ‘Hom. in’, ‘Comment. in’ and the like, which are references to other works: ‘Hist. Eccl. iii. 39’ is Eusebius's *History*, and ‘Hom. in Num. XIV. 1’ is Origen's fourteenth homily on Numbers;
+    nor, with capitals, after ‘in’, as in ‘Origen (in Gen. II. 2)’).
     A reference only counts where the Bible's book has that many chapters: ‘Polycarp's Ep. ad Phil. 9’ and ‘Mar 27, 2020’ aren't Philippians 9 or Mark 27.
     A book's name only counts when a number follows it (so ‘the Mark of a True Disciple’ isn't a reference). The registry's `context_book` is the Bible book
     that bare references (e.g., ‘(1:21-28)’, or ‘(1-2)’ for a one-chapter book) are in.
@@ -474,6 +476,26 @@ Two more are from the fourth century, from Wikisource's text of the *Nicene and 
 | `EusebiusChurchHistory` *The Church History of Eusebius* (translated by Arthur Cushman McGiffert, 1890: an entry for each of its ten books, with its 251 chapters as headings, and McGiffert's many notes) | `book` | 10 | 428,000 | 600 `cites` |
 
 Wikisource has a page for each of their chapters, and its export follows links only one level down, so Eusebius's ten books are exported one at a time: its `download` and `files` are lists.
+
+One more is Augustine's *Confessions*, from Project Gutenberg, and ten are John Chrysostom's homilies on the New Testament, from Wikisource's text of the *Nicene and Post-Nicene Fathers*, Series I (volumes 10–14):
+
+| Edition | Kind | Entries | Words | Anchors |
+| --- | --- | --- | --- | --- |
+| `AugustineConfessions` *The Confessions of St. Augustine* (translated by E. B. Pusey, 1838: an entry for each of its thirteen books, and its title page) | `book` | 14 | 112,000 | none (Pusey gives no references) |
+| `ChrysostomMatthew` *Chrysostom’s Homilies on Matthew* (Homilies 1–86 of 90: Wikisource has no more) | `book` | 86 | 468,000 | 2,636 `cites`, 113 `about` |
+| `ChrysostomJohn` *Chrysostom’s Homilies on John* (Homilies 1–87 of 88) | `book` | 87 | 321,000 | 956 `cites`, 125 `about` |
+| `ChrysostomActs` *Chrysostom’s Homilies on Acts* | `book` | 55 | 408,000 | 931 `cites`, 81 `about` |
+| `ChrysostomRomans` *Chrysostom’s Homilies on Romans* (and his argument) | `book` | 33 | 233,000 | 911 `cites`, 41 `about` |
+| `ChrysostomFirstCorinthians` *Chrysostom’s Homilies on First Corinthians* (Homily 4 isn't on Wikisource) | `book` | 44 | 262,000 | 677 `cites`, 57 `about` |
+| `ChrysostomSecondCorinthians` *Chrysostom’s Homilies on Second Corinthians* | `book` | 30 | 146,000 | 424 `cites`, 40 `about` |
+| `ChrysostomGalatiansEphesians` *Chrysostom’s Commentary on Galatians and Homilies on Ephesians* (two files) | `book` | 31 | 178,000 | 869 `cites`, 38 `about` |
+| `ChrysostomPhilippiansThessalonians` *Chrysostom’s Homilies on Philippians, Colossians and Thessalonians* (four files) | `book` | 44 | 212,000 | 1,008 `cites`, 56 `about` |
+| `ChrysostomTimothyPhilemon` *Chrysostom’s Homilies on Timothy, Titus and Philemon* (four files) | `book` | 39 | 142,000 | 657 `cites`, 44 `about` |
+| `ChrysostomHebrews` *Chrysostom’s Homilies on Hebrews* | `book` | 35 | 162,000 | 898 `cites`, 41 `about` |
+
+Each homily is an entry. Wikisource titles the homilies on Acts, Romans and the shorter letters by their passages (‘Homily III on Acts i. 12’, ‘Ephesians 1:11-14’), so each is `about` its passage.
+The others are titled only ‘Homily 5’, but each begins with its passage (‘Matt. I. 22, 23.’), which `headings` makes a heading, so they are too.
+Where a set is on one book, its `context_book` is that book. The editors' prefaces and introductions (e.g., Schaff's essay on Chrysostom as a homilist) are skipped; Chrysostom's own arguments to the letters are kept.
 
 The other fifty-seven are every English or Spanish book in that library that's CC0 or in the public domain and has an EPUB. They're in `pipeline/books-freely-giving.toml`
 (which `sources.toml` includes), written by

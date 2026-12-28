@@ -15,7 +15,7 @@ give titles in capitals capital letters only at the start of words (`titles = "c
 and keep items as one entry each, with the items under them as headings (`whole`, by their titles as they're shown, e.g., ‘The Epistle to Diognetus’, rather than an entry for each chapter;
 where an item and one under it have the same title, the lower one is kept whole).
 They can also give items of its contents other titles (`rename`, e.g., { "Ante-Nicene Christian Library — Dialogue with Trypho" = "Dialogue with Trypho" }),
-and make paragraphs that aren't in its contents headings (`headings`, by their text, e.g., ‘Chap. *’ for ‘Chap. ii.—Justice demanded.’).
+and make paragraphs that aren't in its contents headings (`headings`, by their text, if they're short, e.g., ‘Chap. *’ for ‘Chap. ii.—Justice demanded.’).
 A book can be in several EPUB files (e.g., one for each of its books), read in order. A page that only lists the items under it (e.g., Wikisource's ‘Contents’ for a book's chapters) is left out,
 and so is a heading over notes that are moved (Wikisource's ‘Footnotes’).
 Wikisource's notes lose their links back to their markers, and its large first letters that are pictures (e.g., ‘File:Antenicene_T.jpg’) become letters.
@@ -47,6 +47,7 @@ DROP_INITIAL = 'dropinitial-initial' # The class of Wikisource's large first let
 DROP_INITIAL_FILE_RE = re.compile( r'_([A-Z])\.(?:jpe?g|png|gif|svg)$' )
 VERSE_NUMBER = 'wst-verse' # The class of Wikisource's verse numbers
 RULE_RE = re.compile( r'[—―─-]{4,}' ) # A paragraph that's only a line drawn with dashes (e.g., Wikisource's ‘————————————’ under a title) is left out
+HEADING_LENGTH = 500 # The `headings` setting only makes paragraphs this short (in characters) headings
 HEADINGS = {'h1', 'h2', 'h3', 'h4', 'h5', 'h6'}
 NOTES_HEADING_RE = re.compile( r'(?i)foot-?notes|notes|references' ) # The heading over a page's notes (e.g., Wikisource's ‘Footnotes’)
 SMALL_WORDS = {'a', 'an', 'and', 'as', 'at', 'by', 'for', 'from', 'in', 'into', 'near', 'of', 'on', 'or', 'the', 'to', 'upon', 'with'}
@@ -415,7 +416,7 @@ def parse( path:str|list, context:str|None=None, language:str='eng', settings:di
     if settings.get( 'skip' ): blocks, contents = skip_items( blocks, contents, settings['skip'] )
     if settings.get( 'rename' ): contents = [ (depth, settings['rename'].get( label, label ), index) for depth, label, index in contents ]
     if settings.get( 'titles' ) == 'capitalised': contents = [ (depth, capitalised( label ), index) for depth, label, index in contents ]
-    headingBlocks = { index for index, block in enumerate( blocks ) if not block.note and any( fnmatch.fnmatchcase( usfm.WHITESPACE_RE.sub( ' ', block.text ).strip(), pattern ) for pattern in settings.get( 'headings', [] ) ) }
+    headingBlocks = { index for index, block in enumerate( blocks ) if not block.note and len(block.text) <= HEADING_LENGTH and any( fnmatch.fnmatchcase( usfm.WHITESPACE_RE.sub( ' ', block.text ).strip(), pattern ) for pattern in settings.get( 'headings', [] ) ) }
     parser = BookParser( context, language )
     tokens = parser.doc.tokens
     starts, headings = entry_items( contents, blocks, settings.get( 'whole' ) )

@@ -2224,6 +2224,238 @@ redistributable = true
 licence_verified = true
 starter = false
 
+# Augustine's Confessions, from Project Gutenberg (added 28 December 2026)
+[[edition]]
+id = "AugustineConfessions"
+kind = "book"
+name = "The Confessions of St. Augustine"
+author = "Augustine of Hippo (translated by E. B. Pusey)"
+language = "eng"
+script = "Latn"
+versification = "eng"
+format = "EPUB"
+epub = { titles = "capitalised" }
+source = "https://www.gutenberg.org/ebooks/3296"
+download = "https://www.gutenberg.org/ebooks/3296.epub3.images"
+files = ["Biblelastic/build/downloads/gutenberg/pg3296-images-3.epub"]
+copyright = "The Confessions of St. Augustine (AD 397–400), translated by E. B. Pusey (1838): public domain. The text is Robert S. Munday's transcription (2002)."
+licence = "Public domain"
+changes = "Converted to the Biblelastic module format by Freely-Given.org, with each of its thirteen books as an entry."
+redistributable = true
+licence_verified = true
+starter = false
+
+# John Chrysostom's homilies on the New Testament: from Wikisource's text of the Nicene and Post-Nicene Fathers, Series I, volumes 10–14 (added 28 December 2026)
+#   Each set of homilies is an edition; where a volume's set covers several letters, each letter's homilies are a file of their own (Wikisource's export follows only one level of links).
+#   context_book: the Bible book that bare references are in. headings: each homily's title, and the passage it begins with (‘Matt. I. 22, 23.’), which makes the homily about that passage.
+
+[[edition]]
+id = "ChrysostomMatthew"
+kind = "book"
+name = "Chrysostom’s Homilies on Matthew"
+author = "John Chrysostom (translated by George Prevost, revised by M. B. Riddle)"
+language = "eng"
+script = "Latn"
+versification = "eng"
+format = "EPUB"
+context_book = "MAT"
+epub = { skip = ["Title page", "About", "Title Page", "Preface*", "Introductory Essay", "Introduction"], notes = "inline", headings = ["Homily *.", "Matt. [IVXLC]*"] }
+source = "https://en.wikisource.org/wiki/Nicene_and_Post-Nicene_Fathers:_Series_I/Volume_X/The_Homilies_of_St._John_Chrysostom"
+download = "https://ws-export.wmcloud.org/?format=epub-3&lang=en&page=Nicene_and_Post-Nicene_Fathers:_Series_I/Volume_X/The_Homilies_of_St._John_Chrysostom&images=false"
+files = ["Biblelastic/build/downloads/wikisource/chrysostom/Matthew.epub"]
+copyright = "John Chrysostom (died AD 407), homilies on the Gospel of St. Matthew, translated by George Prevost, revised by M. B. Riddle (Nicene and Post-Nicene Fathers, Series I, volume 10; 1886–1890): public domain. The text is Wikisource's."
+licence = "Public domain"
+changes = "Converted to the Biblelastic module format by Freely-Given.org, with each homily as an entry and each footnote after the paragraph that refers to it, and without the editors' prefaces and introductions, Wikisource's title pages, lists of the homilies, licence notices, or lists of contributors."
+redistributable = true
+licence_verified = true
+starter = false
+
+[[edition]]
+id = "ChrysostomJohn"
+kind = "book"
+name = "Chrysostom’s Homilies on John"
+author = "John Chrysostom (the Oxford translation (Library of the Fathers), edited by Philip Schaff)"
+language = "eng"
+script = "Latn"
+versification = "eng"
+format = "EPUB"
+context_book = "JHN"
+epub = { skip = ["Title page", "About", "Title Page", "Preface*", "Introductory Essay", "Introduction"], notes = "inline", headings = ["Homily *.", "John [ivxlc]*[0-9]"] }
+source = "https://en.wikisource.org/wiki/Nicene_and_Post-Nicene_Fathers:_Series_I/Volume_XIV/On_the_Gospel_of_John"
+download = "https://ws-export.wmcloud.org/?format=epub-3&lang=en&page=Nicene_and_Post-Nicene_Fathers:_Series_I/Volume_XIV/On_the_Gospel_of_John&images=false"
+files = ["Biblelastic/build/downloads/wikisource/chrysostom/John.epub"]
+copyright = "John Chrysostom (died AD 407), homilies on the Gospel of St. John, the Oxford translation, edited by Philip Schaff (Nicene and Post-Nicene Fathers, Series I, volume 14; 1886–1890): public domain. The text is Wikisource's."
+licence = "Public domain"
+changes = "Converted to the Biblelastic module format by Freely-Given.org, with each homily as an entry and each footnote after the paragraph that refers to it, and without the editors' prefaces and introductions, Wikisource's title pages, lists of the homilies, licence notices, or lists of contributors."
+redistributable = true
+licence_verified = true
+starter = false
+
+[[edition]]
+id = "ChrysostomActs"
+kind = "book"
+name = "Chrysostom’s Homilies on Acts"
+author = "John Chrysostom (translated by J. Walker, J. Sheppard and H. Browne, revised by George B. Stevens)"
+language = "eng"
+script = "Latn"
+versification = "eng"
+format = "EPUB"
+context_book = "ACT"
+epub = { skip = ["Title page", "About", "Title Page", "Preface*", "Introductory Essay", "Introduction", "Nicene and Post-Nicene Fathers: *"], notes = "inline" }
+source = "https://en.wikisource.org/wiki/Nicene_and_Post-Nicene_Fathers:_Series_I/Volume_XI/On_the_Acts_of_the_Apostles"
+download = "https://ws-export.wmcloud.org/?format=epub-3&lang=en&page=Nicene_and_Post-Nicene_Fathers:_Series_I/Volume_XI/On_the_Acts_of_the_Apostles&images=false"
+files = ["Biblelastic/build/downloads/wikisource/chrysostom/Acts.epub"]
+copyright = "John Chrysostom (died AD 407), homilies on the Acts of the Apostles, translated by J. Walker, J. Sheppard and H. Browne, revised by George B. Stevens (Nicene and Post-Nicene Fathers, Series I, volume 11; 1886–1890): public domain. The text is Wikisource's."
+licence = "Public domain"
+changes = "Converted to the Biblelastic module format by Freely-Given.org, with each homily as an entry and each footnote after the paragraph that refers to it, and without the editors' prefaces and introductions, Wikisource's title pages, lists of the homilies, licence notices, or lists of contributors."
+redistributable = true
+licence_verified = true
+starter = false
+
+[[edition]]
+id = "ChrysostomRomans"
+kind = "book"
+name = "Chrysostom’s Homilies on Romans"
+author = "John Chrysostom (translated by J. B. Morris and W. H. Simcox, revised by George B. Stevens)"
+language = "eng"
+script = "Latn"
+versification = "eng"
+format = "EPUB"
+context_book = "ROM"
+epub = { skip = ["Title page", "About", "Title Page", "Preface*", "Introductory Essay", "Introduction", "Nicene and Post-Nicene Fathers: *"], notes = "inline" }
+source = "https://en.wikisource.org/wiki/Nicene_and_Post-Nicene_Fathers:_Series_I/Volume_XI/On_the_Epistle_to_the_Romans"
+download = "https://ws-export.wmcloud.org/?format=epub-3&lang=en&page=Nicene_and_Post-Nicene_Fathers:_Series_I/Volume_XI/On_the_Epistle_to_the_Romans&images=false"
+files = ["Biblelastic/build/downloads/wikisource/chrysostom/Romans.epub"]
+copyright = "John Chrysostom (died AD 407), homilies on the Epistle to the Romans, translated by J. B. Morris and W. H. Simcox, revised by George B. Stevens (Nicene and Post-Nicene Fathers, Series I, volume 11; 1886–1890): public domain. The text is Wikisource's."
+licence = "Public domain"
+changes = "Converted to the Biblelastic module format by Freely-Given.org, with each homily as an entry and each footnote after the paragraph that refers to it, and without the editors' prefaces and introductions, Wikisource's title pages, lists of the homilies, licence notices, or lists of contributors."
+redistributable = true
+licence_verified = true
+starter = false
+
+[[edition]]
+id = "ChrysostomFirstCorinthians"
+kind = "book"
+name = "Chrysostom’s Homilies on First Corinthians"
+author = "John Chrysostom (the Oxford translation (Library of the Fathers), revised by Talbot W. Chambers)"
+language = "eng"
+script = "Latn"
+versification = "eng"
+format = "EPUB"
+context_book = "CO1"
+epub = { skip = ["Title page", "About", "Title Page", "Preface*", "Introductory Essay", "Introduction"], notes = "inline", headings = ["Homily *.", "1 Cor. [ivxlc]*[0-9]"] }
+source = "https://en.wikisource.org/wiki/Nicene_and_Post-Nicene_Fathers:_Series_I/Volume_XII/Homilies_on_First_Corinthians"
+download = "https://ws-export.wmcloud.org/?format=epub-3&lang=en&page=Nicene_and_Post-Nicene_Fathers:_Series_I/Volume_XII/Homilies_on_First_Corinthians&images=false"
+files = ["Biblelastic/build/downloads/wikisource/chrysostom/1Corinthians.epub"]
+copyright = "John Chrysostom (died AD 407), homilies on the First Epistle to the Corinthians, the Oxford translation, revised by Talbot W. Chambers (Nicene and Post-Nicene Fathers, Series I, volume 12; 1886–1890): public domain. The text is Wikisource's."
+licence = "Public domain"
+changes = "Converted to the Biblelastic module format by Freely-Given.org, with each homily as an entry and each footnote after the paragraph that refers to it, and without the editors' prefaces and introductions, Wikisource's title pages, lists of the homilies, licence notices, or lists of contributors."
+redistributable = true
+licence_verified = true
+starter = false
+
+[[edition]]
+id = "ChrysostomSecondCorinthians"
+kind = "book"
+name = "Chrysostom’s Homilies on Second Corinthians"
+author = "John Chrysostom (the Oxford translation (Library of the Fathers), revised by Talbot W. Chambers)"
+language = "eng"
+script = "Latn"
+versification = "eng"
+format = "EPUB"
+context_book = "CO2"
+epub = { skip = ["Title page", "About", "Title Page", "Preface*", "Introductory Essay", "Introduction"], notes = "inline", headings = ["Homily *.", "2 Cor. [ivxlc]*[0-9]"] }
+source = "https://en.wikisource.org/wiki/Nicene_and_Post-Nicene_Fathers:_Series_I/Volume_XII/Homilies_on_Second_Corinthians"
+download = "https://ws-export.wmcloud.org/?format=epub-3&lang=en&page=Nicene_and_Post-Nicene_Fathers:_Series_I/Volume_XII/Homilies_on_Second_Corinthians&images=false"
+files = ["Biblelastic/build/downloads/wikisource/chrysostom/2Corinthians.epub"]
+copyright = "John Chrysostom (died AD 407), homilies on the Second Epistle to the Corinthians, the Oxford translation, revised by Talbot W. Chambers (Nicene and Post-Nicene Fathers, Series I, volume 12; 1886–1890): public domain. The text is Wikisource's."
+licence = "Public domain"
+changes = "Converted to the Biblelastic module format by Freely-Given.org, with each homily as an entry and each footnote after the paragraph that refers to it, and without the editors' prefaces and introductions, Wikisource's title pages, lists of the homilies, licence notices, or lists of contributors."
+redistributable = true
+licence_verified = true
+starter = false
+
+[[edition]]
+id = "ChrysostomGalatiansEphesians"
+kind = "book"
+name = "Chrysostom’s Commentary on Galatians and Homilies on Ephesians"
+author = "John Chrysostom (the Oxford translation (Library of the Fathers), revised by Gross Alexander)"
+language = "eng"
+script = "Latn"
+versification = "eng"
+format = "EPUB"
+epub = { skip = ["Title page", "About", "Title Page", "Preface*", "Introductory Essay", "Introduction"], notes = "inline", rename = { "Nicene and Post-Nicene Fathers: Series I/Volume XIII/On Galatians and Ephesians — On Galatians" = "Galatians", "Nicene and Post-Nicene Fathers: Series I/Volume XIII/On Galatians and Ephesians — On Ephesians" = "Ephesians" } }
+source = "https://en.wikisource.org/wiki/Nicene_and_Post-Nicene_Fathers:_Series_I/Volume_XIII/On_Galatians_and_Ephesians"
+download = ["https://ws-export.wmcloud.org/?format=epub-3&lang=en&page=Nicene_and_Post-Nicene_Fathers:_Series_I/Volume_XIII/On_Galatians_and_Ephesians/On_Galatians&images=false", "https://ws-export.wmcloud.org/?format=epub-3&lang=en&page=Nicene_and_Post-Nicene_Fathers:_Series_I/Volume_XIII/On_Galatians_and_Ephesians/On_Ephesians&images=false"]
+files = ["Biblelastic/build/downloads/wikisource/chrysostom/Galatians.epub", "Biblelastic/build/downloads/wikisource/chrysostom/Ephesians.epub"]
+copyright = "John Chrysostom (died AD 407), homilies on the Epistles to the Galatians and Ephesians, the Oxford translation, revised by Gross Alexander (Nicene and Post-Nicene Fathers, Series I, volume 13; 1886–1890): public domain. The text is Wikisource's."
+licence = "Public domain"
+changes = "Converted to the Biblelastic module format by Freely-Given.org, with each homily as an entry and each footnote after the paragraph that refers to it, and without the editors' prefaces and introductions, Wikisource's title pages, lists of the homilies, licence notices, or lists of contributors."
+redistributable = true
+licence_verified = true
+starter = false
+
+[[edition]]
+id = "ChrysostomPhilippiansThessalonians"
+kind = "book"
+name = "Chrysostom’s Homilies on Philippians, Colossians and Thessalonians"
+author = "John Chrysostom (the Oxford translation (Library of the Fathers), revised by John A. Broadus)"
+language = "eng"
+script = "Latn"
+versification = "eng"
+format = "EPUB"
+epub = { skip = ["Title page", "About", "Title Page", "Preface*", "Introductory Essay", "Introduction"], notes = "inline", rename = { "Nicene and Post-Nicene Fathers: Series I/Volume XIII/On Philippians, Colossians, and Thessalonians — On Philippians" = "Philippians", "Nicene and Post-Nicene Fathers: Series I/Volume XIII/On Philippians, Colossians, and Thessalonians — On Colossians" = "Colossians", "Nicene and Post-Nicene Fathers: Series I/Volume XIII/On Philippians, Colossians, and Thessalonians — On First Thessalonians" = "1 Thessalonians", "Nicene and Post-Nicene Fathers: Series I/Volume XIII/On Philippians, Colossians, and Thessalonians — On 2 Thessalonians" = "2 Thessalonians" } }
+source = "https://en.wikisource.org/wiki/Nicene_and_Post-Nicene_Fathers:_Series_I/Volume_XIII/On_Philippians,_Colossians,_and_Thessalonians"
+download = ["https://ws-export.wmcloud.org/?format=epub-3&lang=en&page=Nicene_and_Post-Nicene_Fathers:_Series_I/Volume_XIII/On_Philippians,_Colossians,_and_Thessalonians/On_Philippians&images=false", "https://ws-export.wmcloud.org/?format=epub-3&lang=en&page=Nicene_and_Post-Nicene_Fathers:_Series_I/Volume_XIII/On_Philippians,_Colossians,_and_Thessalonians/On_Colossians&images=false", "https://ws-export.wmcloud.org/?format=epub-3&lang=en&page=Nicene_and_Post-Nicene_Fathers:_Series_I/Volume_XIII/On_Philippians,_Colossians,_and_Thessalonians/On_First_Thessalonians&images=false", "https://ws-export.wmcloud.org/?format=epub-3&lang=en&page=Nicene_and_Post-Nicene_Fathers:_Series_I/Volume_XIII/On_Philippians,_Colossians,_and_Thessalonians/On_2_Thessalonians&images=false"]
+files = ["Biblelastic/build/downloads/wikisource/chrysostom/Philippians.epub", "Biblelastic/build/downloads/wikisource/chrysostom/Colossians.epub", "Biblelastic/build/downloads/wikisource/chrysostom/1Thessalonians.epub", "Biblelastic/build/downloads/wikisource/chrysostom/2Thessalonians.epub"]
+copyright = "John Chrysostom (died AD 407), homilies on the Epistles to the Philippians, Colossians and Thessalonians, the Oxford translation, revised by John A. Broadus (Nicene and Post-Nicene Fathers, Series I, volume 13; 1886–1890): public domain. The text is Wikisource's."
+licence = "Public domain"
+changes = "Converted to the Biblelastic module format by Freely-Given.org, with each homily as an entry and each footnote after the paragraph that refers to it, and without the editors' prefaces and introductions, Wikisource's title pages, lists of the homilies, licence notices, or lists of contributors."
+redistributable = true
+licence_verified = true
+starter = false
+
+[[edition]]
+id = "ChrysostomTimothyPhilemon"
+kind = "book"
+name = "Chrysostom’s Homilies on Timothy, Titus and Philemon"
+author = "John Chrysostom (the Oxford translation (Library of the Fathers), edited by Philip Schaff)"
+language = "eng"
+script = "Latn"
+versification = "eng"
+format = "EPUB"
+epub = { skip = ["Title page", "About", "Title Page", "Preface*", "Introductory Essay", "Introduction"], notes = "inline", rename = { "Nicene and Post-Nicene Fathers: Series I/Volume XIII/On Timothy, Titus, and Philemon — On 1 Timothy" = "1 Timothy", "Nicene and Post-Nicene Fathers: Series I/Volume XIII/On Timothy, Titus, and Philemon — On 2 Timothy" = "2 Timothy", "Nicene and Post-Nicene Fathers: Series I/Volume XIII/On Timothy, Titus, and Philemon — On Titus" = "Titus", "Nicene and Post-Nicene Fathers: Series I/Volume XIII/On Timothy, Titus, and Philemon — On Philemon" = "Philemon" } }
+source = "https://en.wikisource.org/wiki/Nicene_and_Post-Nicene_Fathers:_Series_I/Volume_XIII/On_Timothy,_Titus,_and_Philemon"
+download = ["https://ws-export.wmcloud.org/?format=epub-3&lang=en&page=Nicene_and_Post-Nicene_Fathers:_Series_I/Volume_XIII/On_Timothy,_Titus,_and_Philemon/On_1_Timothy&images=false", "https://ws-export.wmcloud.org/?format=epub-3&lang=en&page=Nicene_and_Post-Nicene_Fathers:_Series_I/Volume_XIII/On_Timothy,_Titus,_and_Philemon/On_2_Timothy&images=false", "https://ws-export.wmcloud.org/?format=epub-3&lang=en&page=Nicene_and_Post-Nicene_Fathers:_Series_I/Volume_XIII/On_Timothy,_Titus,_and_Philemon/On_Titus&images=false", "https://ws-export.wmcloud.org/?format=epub-3&lang=en&page=Nicene_and_Post-Nicene_Fathers:_Series_I/Volume_XIII/On_Timothy,_Titus,_and_Philemon/On_Philemon&images=false"]
+files = ["Biblelastic/build/downloads/wikisource/chrysostom/1Timothy.epub", "Biblelastic/build/downloads/wikisource/chrysostom/2Timothy.epub", "Biblelastic/build/downloads/wikisource/chrysostom/Titus.epub", "Biblelastic/build/downloads/wikisource/chrysostom/Philemon.epub"]
+copyright = "John Chrysostom (died AD 407), homilies on the Epistles to Timothy, Titus and Philemon, the Oxford translation, edited by Philip Schaff (Nicene and Post-Nicene Fathers, Series I, volume 13; 1886–1890): public domain. The text is Wikisource's."
+licence = "Public domain"
+changes = "Converted to the Biblelastic module format by Freely-Given.org, with each homily as an entry and each footnote after the paragraph that refers to it, and without the editors' prefaces and introductions, Wikisource's title pages, lists of the homilies, licence notices, or lists of contributors."
+redistributable = true
+licence_verified = true
+starter = false
+
+[[edition]]
+id = "ChrysostomHebrews"
+kind = "book"
+name = "Chrysostom’s Homilies on Hebrews"
+author = "John Chrysostom (the Oxford translation (Library of the Fathers), revised by Frederic Gardiner)"
+language = "eng"
+script = "Latn"
+versification = "eng"
+format = "EPUB"
+context_book = "HEB"
+epub = { skip = ["Title page", "About", "Title Page", "Preface*", "Introductory Essay", "Introduction"], notes = "inline", headings = ["Homily *.", "Hebrews [ivxlc]*[0-9]"] }
+source = "https://en.wikisource.org/wiki/Nicene_and_Post-Nicene_Fathers:_Series_I/Volume_XIV/On_the_Epistle_to_the_Hebrews"
+download = "https://ws-export.wmcloud.org/?format=epub-3&lang=en&page=Nicene_and_Post-Nicene_Fathers:_Series_I/Volume_XIV/On_the_Epistle_to_the_Hebrews&images=false"
+files = ["Biblelastic/build/downloads/wikisource/chrysostom/Hebrews.epub"]
+copyright = "John Chrysostom (died AD 407), homilies on the Epistle to the Hebrews, the Oxford translation, revised by Frederic Gardiner (Nicene and Post-Nicene Fathers, Series I, volume 14; 1886–1890): public domain. The text is Wikisource's."
+licence = "Public domain"
+changes = "Converted to the Biblelastic module format by Freely-Given.org, with each homily as an entry and each footnote after the paragraph that refers to it, and without the editors' prefaces and introductions, Wikisource's title pages, lists of the homilies, licence notices, or lists of contributors."
+redistributable = true
+licence_verified = true
+starter = false
+
 # Commentaries on the verses of the Bible from CrossWire (added 28 November 2026)
 [[edition]]
 id = "MHC"

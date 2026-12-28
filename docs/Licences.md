@@ -321,6 +321,22 @@ These pages aren't transcribed from scans on Wikisource (their text came from an
 Not used: McGiffert's prolegomena (over 70 pages on Eusebius's life and writings, at the start of the volume), and Robertson's introduction to the *Incarnation*.
 Wikisource's other translation of Eusebius (Crusè's, *The Ecclesiastical History of Eusebius Pamphilus*) has only its first book.
 
+## Augustine and Chrysostom (added 28 December 2026)
+
+None is in the English starter set. Each was checked at its source on 28 December 2026.
+
+| Work | Registry | Where its source says so | What it says |
+| --- | --- | --- | --- |
+| `AugustineConfessions` *The Confessions of St. Augustine*, translated by E. B. Pusey (died 1882; 1838) | Public domain | Project Gutenberg's page for eBook 3296 (https://www.gutenberg.org/ebooks/3296) | ‘Public domain in the USA’; credits Robert S. Munday (released 1 June 2002) |
+| The ten `Chrysostom…` editions: his homilies on Matthew, John, Acts, Romans, 1 and 2 Corinthians, Galatians and Ephesians, Philippians to Thessalonians, Timothy to Philemon, and Hebrews (*Nicene and Post-Nicene Fathers*, Series I, volumes 10–14, 1886–1890: the Oxford *Library of the Fathers* translations, revised by M. B. Riddle, Philip Schaff, George B. Stevens, Talbot W. Chambers, Gross Alexander, John A. Broadus and Frederic Gardiner) | Public domain | Wikisource's pages for each set (e.g., https://en.wikisource.org/wiki/Nicene_and_Post-Nicene_Fathers:_Series_I/Volume_X/The_Homilies_of_St._John_Chrysostom; the registry's `source` for each) | Check each volume's page for its tag |
+
+Things to weigh when they're checked: Pusey died in 1882, so his translation is in the public domain everywhere; Project Gutenberg's licence goes with its own files, as for the Apostolic Fathers, and the module has neither its header nor its licence.
+The Chrysostom volumes were published in the US between 1886 and 1890, and the American revisers all died long ago (Schaff in 1893, Broadus in 1895), but check the latest of them.
+As with the other Wikisource texts, its CC BY-SA 4.0 (or GFDL) notice in its exports is for its own work, not the text, and these pages aren't transcribed from scans there.
+
+Not used: Gutenberg's other *Confessions* (eBook 77585, a Haldeman-Julius edition of Pusey's that may be abridged), and the editors' prefaces and introductions.
+Wikisource lacks four of the homilies on Matthew (87–90), the last on John (88), and the fourth on First Corinthians.
+
 ## The books (62)
 
 Every book's page on books.freely.giving gives CC0 (that's how the survey chose them; the five in `sources.toml` were checked by hand when they were added),

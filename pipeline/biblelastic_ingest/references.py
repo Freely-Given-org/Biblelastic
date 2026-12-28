@@ -55,8 +55,12 @@ _NEXT_BOOK = r'(?!\s*[A-Z][a-z]+\.?\s+\d)' # A later number that starts another 
 REFERENCE_RE = re.compile( rf'\b(?P<book>(?:{_NUMBERED})?{_NAME})\.?\s+(?P<ranges>{_RANGE}(?:\s*[,;]\s*{_RANGE}{_NEXT_BOOK})*)' )
 SPANISH_REFERENCE_RE = re.compile( rf'(?<!\w)(?P<book>(?:{_NUMBERED})?{_SPANISH_NAME})\.?\s+(?P<ranges>{_RANGE}(?:\s*[,;]\s*{_RANGE}{_NEXT_BOOK})*)' )
 BARE_RE = re.compile( rf'(?<![\w:.])(?P<ranges>\d{{1,3}}:\d{{1,3}}[a-c]?(?:\s*[-–]\s*\d{{1,3}}(?::\d{{1,3}})?[a-c]?)?(?:\s*[,;]\s*{_RANGE}{_NEXT_BOOK})*)(?![\w:])' )
-_ROMAN_PART = r'[ivxlc]{1,8}\.\s*\d{1,3}(?:\s*[-–]\s*\d{1,3})?(?:\s*,\s*\d{1,3}(?:\s*[-–]\s*\d{1,3})?)*' # e.g., ‘xii. 14, 15’
+_ROMAN_PART = r'(?:[ivxlc]{1,8}|[IVXLC]{1,8})\.\s*\d{1,3}(?:\s*[-–]\s*\d{1,3})?(?:\s*,\s*\d{1,3}(?:\s*[-–]\s*\d{1,3})?)*' # e.g., ‘xii. 14, 15’ (or ‘XII. 14, 15’)
 ROMAN_RE = re.compile( rf'\b(?P<book>(?:{_NUMBERED})?{_NAME})\.?\s+(?P<ranges>{_ROMAN_PART}(?:\s*;\s*{_ROMAN_PART}{_NEXT_BOOK})*)(?:(?![\w])|(?=ff?\b))' ) # (‘xviii. 18f.’ is taken as only verse 18, as ‘18:18f.’ is)
+# Before a reference with Roman numerals, these mean it's to a work on that book, e.g., Origen's ‘Hom. in Num. XIV. 1’ (his fourteenth homily on Numbers), or ‘Hist. Eccles. III. 2’;
+# and before one in capitals, so does ‘in’ (‘Origen (in Gen. II. 2)’)
+WORK_BEFORE_RE = re.compile( r'\b(?:(?:Hom|Homil|Comment|Comm|Selecta|Tract|Expos|Enarr)\.?\s+in|Hist)\.?\s+$' )
+CAPITALS_WORK_BEFORE_RE = re.compile( r'\bin\s+$' )
 VERSES_RE = re.compile( r'\((?P<ranges>\d{1,2}(?:\s*[-–]\s*\d{1,2})?(?:\s*,\s*\d{1,2}(?:\s*[-–]\s*\d{1,2})?)*)\)' ) # e.g., (1-2), in a one-chapter book
 
 
@@ -84,7 +88,7 @@ def _roman_ranges( BBB:str, ranges:str ) -> str|None:
     parts = []
     for part in re.split( r'\s*;\s*', ranges.strip() ):
         numeral, verses = part.split( '.', 1 )
-        chapter = roman( numeral )
+        chapter = roman( numeral.lower() )
         if chapter is None or chapter > CHAPTER_COUNTS[BBB]: return None
         parts.append( f'{chapter}:{verses.strip()}' )
     return '; '.join( parts )
@@ -132,6 +136,8 @@ def find( text:str, context:str|None=None, language:str='eng' ) -> list:
         for match in ROMAN_RE.finditer( text ):
             BBB = book_code( match.group( 'book' ) )
             ranges = _roman_ranges( BBB, match.group( 'ranges' ) ) if BBB else None
+            before = text[max( 0, match.start() - 30 ):match.start()]
+            if WORK_BEFORE_RE.search( before ) or (match.group( 'ranges' )[:1].isupper() and CAPITALS_WORK_BEFORE_RE.search( before )): continue
             if ranges and (passages := _passages( BBB, ranges )) and not any( start < match.end() and match.start() < end for start, end in taken ):
                 found.append( (match.start(), match.end(), passages) ); taken.append( (match.start(), match.end()) )
     if context:
