@@ -316,23 +316,27 @@ def ingest_ubs( entry:dict, output:Path, sourceRoot:Path ) -> dict:
     return stats
 
 
-def ingest_book( edition:dict, path:str, outputFolder:str ) -> dict:
-    """ Worker: a book (EPUB), with one entry for each top-level item of its contents """
-    parsed, _contents = epub.parse( path, edition.get( 'context_book' ), edition.get( 'language', 'eng' ), edition.get( 'epub' ) )
-    return write_items( parsed, 'Chapter', [Path( path ).name], hashlib.sha256( Path( path ).read_bytes() ).hexdigest(), outputFolder, edition['script'] )
+def ingest_book( edition:dict, paths:list, outputFolder:str ) -> dict:
+    """ Worker: a book (EPUB, or several, in order), with one entry for each top-level item of its contents """
+    parsed, _contents = epub.parse( paths, edition.get( 'context_book' ), edition.get( 'language', 'eng' ), edition.get( 'epub' ) )
+    digest = hashlib.sha256( b''.join( Path( path ).read_bytes() for path in paths ) ).hexdigest()
+    return write_items( parsed, 'Chapter', [ Path( path ).name for path in paths ], digest, outputFolder, edition['script'] )
 
 
 def fetch( edition:dict, sourceRoot:Path ) -> None:
-    """ Download an edition's file if it isn't here yet (it's then kept, so that it's only fetched once) """
-    if 'download' not in edition or len(edition['files']) != 1: return
-    path = sourceRoot / edition['files'][0]
-    if path.exists(): return
-    path.parent.mkdir( parents=True, exist_ok=True )
-    print( f"Fetching {edition['download']} …" )
-    request = urllib.request.Request( edition['download'], headers={'User-Agent':'Biblelastic-ingest'} )
-    with urllib.request.urlopen( request, timeout=120 ) as response: data = response.read()
-    partial = path.with_suffix( path.suffix + '.part' )
-    partial.write_bytes( data ); partial.rename( path )
+    """ Download an edition's files if they aren't here yet (they're then kept, so that they're only fetched once): `download` is an address, or a list of them, one for each of its files """
+    if 'download' not in edition: return
+    downloads = [edition['download']] if isinstance( edition['download'], str ) else edition['download']
+    if len(downloads) != len(edition['files']): return
+    for download, file in zip( downloads, edition['files'] ):
+        path = sourceRoot / file
+        if path.exists(): continue
+        path.parent.mkdir( parents=True, exist_ok=True )
+        print( f"Fetching {download} …" )
+        request = urllib.request.Request( download, headers={'User-Agent':'Biblelastic-ingest'} )
+        with urllib.request.urlopen( request, timeout=600 ) as response: data = response.read()
+        partial = path.with_suffix( path.suffix + '.part' )
+        partial.write_bytes( data ); partial.rename( path )
 
 
 def read_column( path:Path, columnName:str ) -> list:
@@ -435,7 +439,8 @@ def main() -> int:
             paths = sorted( path for pattern in edition['files'] for path in arguments.source_root.glob( pattern ) )
             if not paths: print( f"ERROR: no source files found for {edition['id']} under {arguments.source_root}" ); failures += 1
             if edition.get( 'format' ) == 'EPUB': # A book
-                futures[edition['id']] = [ pool.submit( ingest_book, edition, str(path), str(folder) ) for path in paths[:1] ]
+                inOrder = [ str(path) for pattern in edition['files'] for path in sorted( arguments.source_root.glob( pattern ) ) ] # (In the registry's order: e.g., Book II before Book IX)
+                futures[edition['id']] = [ pool.submit( ingest_book, edition, inOrder, str(folder) ) ] if inOrder else []
                 continue
             if edition.get( 'format' ) == 'Aquifer': # Bible Aquifer resources (JSON): all parsed together, so that links between items can be followed
                 parsed = aquifer.parse( [ str(path) for path in paths ], book_extent( arguments.output / edition.get( 'extent_from', 'OET-RV' ) / 'documents' ) )

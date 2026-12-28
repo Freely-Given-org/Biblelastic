@@ -304,6 +304,23 @@ and every page used is proofread (most are validated by a second person).
 Not used: the American edition (*Ante-Nicene Fathers*, volume 1, edited by A. Cleveland Coxe, 1885), which is also on Wikisource, because it adds Coxe's notes and
 isn't transcribed from scans there; the first edition matches the Apostolic Fathers' translation, which is from the same series.
 
+## Athanasius and Eusebius (added 28 December 2026)
+
+Neither is in the English starter set. Each was checked at its source on 28 December 2026.
+
+| Work | Registry | Where its source says so | What it says |
+| --- | --- | --- | --- |
+| `AthanasiusIncarnation` *On the Incarnation of the Word*, translated by Archibald Robertson in *St. Athanasius: Select Works and Letters* (*Nicene and Post-Nicene Fathers*, Series II, volume 4; 1892) | Public domain | Wikisource's page (https://en.wikisource.org/wiki/Nicene_and_Post-Nicene_Fathers:_Series_II/Volume_IV/Incarnation_of_the_Word/On_the_Incarnation_of_the_Word), and the volume's page | The volume's page has `{{PD/US\|1915}}`; the series' page has `{{PD-US}}` |
+| `EusebiusChurchHistory` *The Church History*, translated by Arthur Cushman McGiffert in *Eusebius: Church History, Life of Constantine the Great, and Oration in Praise of Constantine* (*Nicene and Post-Nicene Fathers*, Series II, volume 1; 1890) | Public domain | Wikisource's page (https://en.wikisource.org/wiki/Nicene_and_Post-Nicene_Fathers:_Series_II/Volume_I/Church_History_of_Eusebius), and the volume's page | The same |
+
+Things weighed when they were checked: both were published in the US over 130 years ago, so they're in the public domain there. Elsewhere it depends on when the translators died:
+McGiffert and Robertson both died in the early 1930s, over 70 years ago (Wikisource's `{{PD/US|1915}}` gives 1915 as the year the last author died, which doesn't fit them).
+As with the other Wikisource texts, its CC BY-SA 4.0 (or GFDL) notice in its exports is for its own work, not the text.
+These pages aren't transcribed from scans on Wikisource (their text came from an earlier electronic edition), so they're less certain to match the printed books than the *Ante-Nicene Christian Library*'s.
+
+Not used: McGiffert's prolegomena (over 70 pages on Eusebius's life and writings, at the start of the volume), and Robertson's introduction to the *Incarnation*.
+Wikisource's other translation of Eusebius (Crusè's, *The Ecclesiastical History of Eusebius Pamphilus*) has only its first book.
+
 ## The books (62)
 
 Every book's page on books.freely.giving gives CC0 (that's how the survey chose them; the five in `sources.toml` were checked by hand when they were added),

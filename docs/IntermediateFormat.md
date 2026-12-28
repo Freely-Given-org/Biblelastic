@@ -344,6 +344,8 @@ A book's `epub` settings in the registry can change this: `skip` leaves items of
 `whole` keeps items as one entry each, with the items under them as headings (by their titles as shown, e.g., ‘The Epistle to Diognetus’, rather than an entry for each of its twelve short chapters),
 `rename` gives items of its contents other titles (‘Ante-Nicene Christian Library — Dialogue with Trypho’ → ‘Dialogue with Trypho’), and
 `headings` makes paragraphs that aren't in its contents headings, by their text (‘Chap. *’ for Wikisource's centred chapter titles, like ‘Chap. ii.—Justice demanded.’).
+Whatever the settings, a page that only lists the items after it (Wikisource's ‘Contents’ for a book's chapters) is left out, and the items it lists go under it;
+a heading over notes that are moved (Wikisource's ‘Footnotes’) is left out, and so is a line drawn with dashes (‘————————’).
 
 - **Paragraphs** are the book's blocks (paragraphs, list items, table cells), styled `h1`–`h3` (headings), `p`, `li`, or `note` (footnotes and endnotes;
     the footnote markers in the text are left out, including Project Gutenberg's ‘[1]’ links). Project Gutenberg's header and footer (its licence),
@@ -352,7 +354,8 @@ A book's `epub` settings in the registry can change this: `skip` leaves items of
     or a block whose text the book's stylesheet makes bold and large (that's how some word processors mark headings).
     A short line that starts one of the book's files, and isn't a sentence, is a heading too: e.g., each prayer in *Praying the Bible Together* is a file that starts ‘God of Grace,’.
 - **Bible references** in the text are found by `references.py` and become `cites` anchors: e.g., ‘John 3:16’, ‘2 Tim. 3:1–9’, ‘Rom 8:28, 31-39; 9:1’, ‘Mark 2-3:6’, or ‘Jude 5’,
-    or with chapters in Roman numerals, as older books have them, e.g., ‘Eph. v. 21’ or ‘Num. xii. 14, 15; xiii. 2’ (only where the book has that many chapters: ‘Phil. c. 2’ is a chapter of something else).
+    or with chapters in Roman numerals, as older books have them, e.g., ‘Eph. v. 21’, ‘Num. xii. 14, 15; xiii. 2’ or ‘Luke xviii. 18f.’.
+    A reference only counts where the Bible's book has that many chapters: ‘Polycarp's Ep. ad Phil. 9’ and ‘Mar 27, 2020’ aren't Philippians 9 or Mark 27.
     A book's name only counts when a number follows it (so ‘the Mark of a True Disciple’ isn't a reference). The registry's `context_book` is the Bible book
     that bare references (e.g., ‘(1:21-28)’, or ‘(1-2)’ for a one-chapter book) are in.
     References in a chapter or under a heading that's a list (an index, contents, bibliography, glossary, or abbreviations) aren't counted as citations,
@@ -361,6 +364,7 @@ A book's `epub` settings in the registry can change this: `skip` leaves items of
     a heading that names one (e.g., ‘1:21-28 Jesus heals’), up to the next heading of the same or a higher level. So a book's chapters are found by the notes on a verse, like a commentary's.
 
 The registry gives each book's `download` address: the file is fetched once into `files` (under `build/downloads/`) and kept there.
+A book can be in several files, read in order as one book (each file's contents are its top-level items): then `download` and `files` are lists, one address for each file.
 Sixty-two are from [books.freely.giving](https://books.freely.giving), and all CC0 (or in the public domain). Five of those are in `sources.toml` itself:
 
 | Edition | Kind | Entries | Words | Anchors |
@@ -461,6 +465,15 @@ Three more are by the second-century apologists, from Wikisource's transcription
 
 Each work is one page on Wikisource, so its export has one item in its contents (*Against Heresies* has one for each book, and a list of them, which is skipped).
 Its chapters are centred paragraphs, not headings, so `headings = ["Chap. *"]` makes them headings. Their notes are references at the end of each page, which `notes = "inline"` puts after their paragraphs.
+
+Two more are from the fourth century, from Wikisource's text of the *Nicene and Post-Nicene Fathers*, Series II (not checked against scans there):
+
+| Edition | Kind | Entries | Words | Anchors |
+| --- | --- | --- | --- | --- |
+| `AthanasiusIncarnation` *Athanasius: On the Incarnation of the Word* (translated by Archibald Robertson, 1892: one entry, with its 57 chapters' summaries as headings) | `book` | 1 | 31,000 | 86 `cites`, 1 `about` (§37, on Psalm 22:16) |
+| `EusebiusChurchHistory` *The Church History of Eusebius* (translated by Arthur Cushman McGiffert, 1890: an entry for each of its ten books, with its 251 chapters as headings, and McGiffert's many notes) | `book` | 10 | 428,000 | 600 `cites` |
+
+Wikisource has a page for each of their chapters, and its export follows links only one level down, so Eusebius's ten books are exported one at a time: its `download` and `files` are lists.
 
 The other fifty-seven are every English or Spanish book in that library that's CC0 or in the public domain and has an EPUB. They're in `pipeline/books-freely-giving.toml`
 (which `sources.toml` includes), written by

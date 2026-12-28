@@ -16,10 +16,13 @@ and keep items as one entry each, with the items under them as headings (`whole`
 where an item and one under it have the same title, the lower one is kept whole).
 They can also give items of its contents other titles (`rename`, e.g., { "Ante-Nicene Christian Library — Dialogue with Trypho" = "Dialogue with Trypho" }),
 and make paragraphs that aren't in its contents headings (`headings`, by their text, e.g., ‘Chap. *’ for ‘Chap. ii.—Justice demanded.’).
+A book can be in several EPUB files (e.g., one for each of its books), read in order. A page that only lists the items under it (e.g., Wikisource's ‘Contents’ for a book's chapters) is left out,
+and so is a heading over notes that are moved (Wikisource's ‘Footnotes’).
 Wikisource's notes lose their links back to their markers, and its large first letters that are pictures (e.g., ‘File:Antenicene_T.jpg’) become letters.
 """
 import collections
 import fnmatch
+import itertools
 import html
 import html.parser
 import posixpath
@@ -43,6 +46,9 @@ BOILERPLATE = {'pg-boilerplate', 'licenseContainer', 'mw-cite-backlink'} # The c
 DROP_INITIAL = 'dropinitial-initial' # The class of Wikisource's large first letters, which may be pictures, e.g., ‘File:Antenicene_T.jpg’ for ‘T’
 DROP_INITIAL_FILE_RE = re.compile( r'_([A-Z])\.(?:jpe?g|png|gif|svg)$' )
 VERSE_NUMBER = 'wst-verse' # The class of Wikisource's verse numbers
+RULE_RE = re.compile( r'[—―─-]{4,}' ) # A paragraph that's only a line drawn with dashes (e.g., Wikisource's ‘————————————’ under a title) is left out
+HEADINGS = {'h1', 'h2', 'h3', 'h4', 'h5', 'h6'}
+NOTES_HEADING_RE = re.compile( r'(?i)foot-?notes|notes|references' ) # The heading over a page's notes (e.g., Wikisource's ‘Footnotes’)
 SMALL_WORDS = {'a', 'an', 'and', 'as', 'at', 'by', 'for', 'from', 'in', 'into', 'near', 'of', 'on', 'or', 'the', 'to', 'upon', 'with'}
 
 
@@ -121,7 +127,7 @@ class _Reader( html.parser.HTMLParser ):
         self.block.parts.append( (data, italic, large) )
 
     def _finish( self ) -> None:
-        if self.block is not None and self.block.text.strip(): self.blocks.append( self.block )
+        if self.block is not None and self.block.text.strip() and not RULE_RE.fullmatch( self.block.text.strip() ): self.blocks.append( self.block )
         elif self.block is not None and self.block.ids and self.blocks is not None: self.pendingIds = self.block.ids + self.pendingIds
         self.block = None
 
@@ -219,6 +225,9 @@ def inline_notes( blocks:list, contents:list ) -> tuple:
             while end < len(blocks) and blocks[end].note and not blocks[end].ids: end += 1 # (A paragraph that continues the note: the next note has an id)
             for part in range( note, end ): moved.add( part )
             after[index].extend( range( note, end ) )
+    # A heading over notes that are moved (e.g., Wikisource's ‘Footnotes’ at the end of each page) is left out
+    dropped = { index for index, block in enumerate( blocks ) if block.tag in HEADINGS and NOTES_HEADING_RE.fullmatch( block.text.strip() ) and index + 1 in moved }
+    moved |= dropped
     order = []
     def place( index:int ) -> None:
         order.append( index )
@@ -231,6 +240,42 @@ def inline_notes( blocks:list, contents:list ) -> tuple:
         while index < len(blocks) and index in moved: index += 1
         return newIndex.get( index, len(order) )
     return [ blocks[index] for index in order ], [ (depth, label, kept( index )) for depth, label, index in contents ]
+
+
+def contents_lists( blocks:list, contents:list ) -> tuple:
+    """
+    (blocks, contents) without the pages of items that only list the items after them (e.g., Wikisource's page for a book that only lists its chapters):
+    the items it lists are put under it, if they're beside it in the contents.
+    """
+    simple = lambda text: re.sub( r'\W', '', text ).casefold()
+    contents, dropped = list( contents ), set()
+    for number, (depth, label, index) in enumerate( contents ):
+        end = contents[number+1][2] if number + 1 < len(contents) else len(blocks)
+        own = range( index, end )
+        listed = [ simple( blocks[ix].text ) for ix in own if blocks[ix].tag == 'li' ]
+        if not listed or not all( blocks[ix].tag == 'li' or blocks[ix].tag in HEADINGS for ix in own ): continue
+        later = contents[number+1:]
+        children = [ laterLabel for laterDepth, laterLabel, _index in itertools.takewhile( lambda item: item[0] > depth, later ) if laterDepth == depth + 1 ]
+        if children and [ simple( childLabel ) for childLabel in children ] == listed: dropped.update( own ); continue
+        # (Items beside it, with the items under each of them)
+        count, last = 0, number
+        for laterNumber in range( number + 1, len(contents) ):
+            laterDepth, laterLabel, _index = contents[laterNumber]
+            if laterDepth < depth: break
+            if laterDepth == depth:
+                if count == len(listed) or simple( laterLabel ) != listed[count]: break
+                count += 1
+            last = laterNumber
+        if count == len(listed) and last > number:
+            dropped.update( own )
+            for laterNumber in range( number + 1, last + 1 ):
+                laterDepth, laterLabel, laterIndex = contents[laterNumber]
+                contents[laterNumber] = (laterDepth + 1, laterLabel, laterIndex)
+    if not dropped: return blocks, contents
+    kept = [ index for index in range( len(blocks) ) if index not in dropped ]
+    newIndex = { old:new for new, old in enumerate( kept ) }
+    following = lambda index: next( (newIndex[later] for later in range( index, len(blocks) ) if later in newIndex), len(kept) )
+    return [ blocks[index] for index in kept ], [ (depth, label, following( index )) for depth, label, index in contents ]
 
 
 def skip_items( blocks:list, contents:list, patterns:list ) -> tuple:
@@ -355,15 +400,22 @@ def entry_items( contents:list, blocks:list, whole:list|None=None ) -> tuple:
     return starts, headings
 
 
-def parse( path:str, context:str|None=None, language:str='eng', settings:dict|None=None ) -> tuple:
-    """ Returns (parsed items, table of contents) for a book, with one entry for each top-level item of its contents (see the module's description for its settings) """
+def parse( path:str|list, context:str|None=None, language:str='eng', settings:dict|None=None ) -> tuple:
+    """
+    Returns (parsed items, table of contents) for a book, with one entry for each top-level item of its contents (see the module's description for its settings).
+    A book in several EPUB files (e.g., one for each of its books) is read from them in order, as if their contents were one.
+    """
     settings = settings or {}
-    blocks, contents = read_epub( path )
-    if settings.get( 'notes' ) == 'inline': blocks, contents = inline_notes( blocks, contents )
+    blocks, contents = [], []
+    for onePath in ([path] if isinstance( path, str ) else path):
+        fileBlocks, fileContents = inline_notes( *read_epub( onePath ) ) if settings.get( 'notes' ) == 'inline' else read_epub( onePath )
+        contents.extend( (depth, label, index + len(blocks)) for depth, label, index in fileContents )
+        blocks.extend( fileBlocks )
+    blocks, contents = contents_lists( blocks, contents )
     if settings.get( 'skip' ): blocks, contents = skip_items( blocks, contents, settings['skip'] )
     if settings.get( 'rename' ): contents = [ (depth, settings['rename'].get( label, label ), index) for depth, label, index in contents ]
     if settings.get( 'titles' ) == 'capitalised': contents = [ (depth, capitalised( label ), index) for depth, label, index in contents ]
-    headingBlocks = { index for index, block in enumerate( blocks ) if not block.note and any( fnmatch.fnmatchcase( block.text.strip(), pattern ) for pattern in settings.get( 'headings', [] ) ) }
+    headingBlocks = { index for index, block in enumerate( blocks ) if not block.note and any( fnmatch.fnmatchcase( usfm.WHITESPACE_RE.sub( ' ', block.text ).strip(), pattern ) for pattern in settings.get( 'headings', [] ) ) }
     parser = BookParser( context, language )
     tokens = parser.doc.tokens
     starts, headings = entry_items( contents, blocks, settings.get( 'whole' ) )
@@ -382,7 +434,7 @@ def parse( path:str, context:str|None=None, language:str='eng', settings:dict|No
             found = references.find( entryTitle, parser.context, language )
             if found: parser.openAbout.append( (1, entryStart, found[0][2]) )
         level = 0
-        if block.tag in ('h1', 'h2', 'h3', 'h4', 'h5', 'h6'): level = int(block.tag[1])
+        if block.tag in HEADINGS: level = int(block.tag[1])
         elif index in headings: level = headings[index]
         elif index in headingBlocks: level = 2
         elif not block.note and all( large for text, _italic, large in block.parts if text.strip() ) and len(block.text) < 150: level = 3

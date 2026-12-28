@@ -2160,6 +2160,70 @@ redistributable = true
 licence_verified = true
 starter = false
 
+# Athanasius and Eusebius: from Wikisource's text of the Nicene and Post-Nicene Fathers, Series II (added 28 December 2026)
+#   Wikisource has a page for each chapter, and its export follows only one level of links, so Eusebius's History is exported a book at a time: `download` and `files` are lists, in order.
+[[edition]]
+id = "AthanasiusIncarnation"
+kind = "book"
+name = "Athanasius: On the Incarnation of the Word"
+author = "Athanasius of Alexandria (translated by Archibald Robertson)"
+language = "eng"
+script = "Latn"
+versification = "eng"
+format = "EPUB"
+epub = { skip = ["Title page", "About"], notes = "inline", headings = ["§*"], whole = ["On the Incarnation of the Word"], rename = { "Nicene and Post-Nicene Fathers: Series II/Volume IV/Incarnation of the Word — On the Incarnation of the Word" = "On the Incarnation of the Word" } }
+source = "https://en.wikisource.org/wiki/Nicene_and_Post-Nicene_Fathers:_Series_II/Volume_IV/Incarnation_of_the_Word/On_the_Incarnation_of_the_Word"
+download = "https://ws-export.wmcloud.org/?format=epub-3&lang=en&page=Nicene_and_Post-Nicene_Fathers:_Series_II/Volume_IV/Incarnation_of_the_Word/On_the_Incarnation_of_the_Word&images=false"
+files = ["Biblelastic/build/downloads/wikisource/Athanasius_Incarnation.epub"]
+copyright = "Athanasius, On the Incarnation of the Word (about AD 318), translated by Archibald Robertson in St. Athanasius: Select Works and Letters (Nicene and Post-Nicene Fathers, Series II, volume 4; 1892): public domain. The text is Wikisource's."
+licence = "Public domain"
+changes = "Converted to the Biblelastic module format by Freely-Given.org, as one entry with each chapter's summary as a heading and each footnote after the paragraph that refers to it, and without Wikisource's title page, list of the chapters, licence notice, or list of contributors."
+redistributable = true
+licence_verified = true
+starter = false
+
+[[edition]]
+id = "EusebiusChurchHistory"
+kind = "book"
+name = "The Church History of Eusebius"
+author = "Eusebius of Caesarea (translated by Arthur Cushman McGiffert)"
+language = "eng"
+script = "Latn"
+versification = "eng"
+format = "EPUB"
+epub = { skip = ["Title page", "About"], notes = "inline", headings = ["Chapter *", "Book [IVX]*.", "V.—Copies of Imperial Laws."], whole = ["Book *"], rename = { "Nicene and Post-Nicene Fathers: Series II/Volume I/Church History of Eusebius — Book I" = "Book I", "Nicene and Post-Nicene Fathers: Series II/Volume I/Church History of Eusebius — Book II" = "Book II", "Nicene and Post-Nicene Fathers: Series II/Volume I/Church History of Eusebius — Book III" = "Book III", "Nicene and Post-Nicene Fathers: Series II/Volume I/Church History of Eusebius — Book IV" = "Book IV", "Nicene and Post-Nicene Fathers: Series II/Volume I/Church History of Eusebius — Book V" = "Book V", "Nicene and Post-Nicene Fathers: Series II/Volume I/Church History of Eusebius — Book VI" = "Book VI", "Nicene and Post-Nicene Fathers: Series II/Volume I/Church History of Eusebius — Book VII" = "Book VII", "Nicene and Post-Nicene Fathers: Series II/Volume I/Church History of Eusebius — Book VIII" = "Book VIII", "Nicene and Post-Nicene Fathers: Series II/Volume I/Church History of Eusebius — Book IX" = "Book IX", "Nicene and Post-Nicene Fathers: Series II/Volume I/Church History of Eusebius — Book X" = "Book X" } }
+source = "https://en.wikisource.org/wiki/Nicene_and_Post-Nicene_Fathers:_Series_II/Volume_I/Church_History_of_Eusebius"
+download = [
+    "https://ws-export.wmcloud.org/?format=epub-3&lang=en&page=Nicene_and_Post-Nicene_Fathers:_Series_II/Volume_I/Church_History_of_Eusebius/Book_I&images=false",
+    "https://ws-export.wmcloud.org/?format=epub-3&lang=en&page=Nicene_and_Post-Nicene_Fathers:_Series_II/Volume_I/Church_History_of_Eusebius/Book_II&images=false",
+    "https://ws-export.wmcloud.org/?format=epub-3&lang=en&page=Nicene_and_Post-Nicene_Fathers:_Series_II/Volume_I/Church_History_of_Eusebius/Book_III&images=false",
+    "https://ws-export.wmcloud.org/?format=epub-3&lang=en&page=Nicene_and_Post-Nicene_Fathers:_Series_II/Volume_I/Church_History_of_Eusebius/Book_IV&images=false",
+    "https://ws-export.wmcloud.org/?format=epub-3&lang=en&page=Nicene_and_Post-Nicene_Fathers:_Series_II/Volume_I/Church_History_of_Eusebius/Book_V&images=false",
+    "https://ws-export.wmcloud.org/?format=epub-3&lang=en&page=Nicene_and_Post-Nicene_Fathers:_Series_II/Volume_I/Church_History_of_Eusebius/Book_VI&images=false",
+    "https://ws-export.wmcloud.org/?format=epub-3&lang=en&page=Nicene_and_Post-Nicene_Fathers:_Series_II/Volume_I/Church_History_of_Eusebius/Book_VII&images=false",
+    "https://ws-export.wmcloud.org/?format=epub-3&lang=en&page=Nicene_and_Post-Nicene_Fathers:_Series_II/Volume_I/Church_History_of_Eusebius/Book_VIII&images=false",
+    "https://ws-export.wmcloud.org/?format=epub-3&lang=en&page=Nicene_and_Post-Nicene_Fathers:_Series_II/Volume_I/Church_History_of_Eusebius/Book_IX&images=false",
+    "https://ws-export.wmcloud.org/?format=epub-3&lang=en&page=Nicene_and_Post-Nicene_Fathers:_Series_II/Volume_I/Church_History_of_Eusebius/Book_X&images=false"
+]
+files = [
+    "Biblelastic/build/downloads/wikisource/eusebius/Book_01.epub",
+    "Biblelastic/build/downloads/wikisource/eusebius/Book_02.epub",
+    "Biblelastic/build/downloads/wikisource/eusebius/Book_03.epub",
+    "Biblelastic/build/downloads/wikisource/eusebius/Book_04.epub",
+    "Biblelastic/build/downloads/wikisource/eusebius/Book_05.epub",
+    "Biblelastic/build/downloads/wikisource/eusebius/Book_06.epub",
+    "Biblelastic/build/downloads/wikisource/eusebius/Book_07.epub",
+    "Biblelastic/build/downloads/wikisource/eusebius/Book_08.epub",
+    "Biblelastic/build/downloads/wikisource/eusebius/Book_09.epub",
+    "Biblelastic/build/downloads/wikisource/eusebius/Book_10.epub"
+]
+copyright = "Eusebius, The Church History (about AD 325), translated by Arthur Cushman McGiffert in Eusebius: Church History, Life of Constantine the Great, and Oration in Praise of Constantine (Nicene and Post-Nicene Fathers, Series II, volume 1; 1890): public domain. The text is Wikisource's."
+licence = "Public domain"
+changes = "Converted to the Biblelastic module format by Freely-Given.org, with each of its ten books as an entry, each chapter's title as a heading, and each footnote after the paragraph that refers to it, and without McGiffert's prolegomena, Wikisource's title pages, lists of the chapters, licence notices, or lists of contributors."
+redistributable = true
+licence_verified = true
+starter = false
+
 # Commentaries on the verses of the Bible from CrossWire (added 28 November 2026)
 [[edition]]
 id = "MHC"

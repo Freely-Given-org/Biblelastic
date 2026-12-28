@@ -20,7 +20,7 @@ _NAMES = {
     'HAG':'haggai hag', 'ZEC':'zechariah zech zec', 'MAL':'malachi mal',
     'MAT':'matthew matt mat mt', 'MRK':'mark mk mrk mar', 'LUK':'luke lk luk', 'JHN':'john jn jhn joh', 'ACT':'acts act ac', 'ROM':'romans rom ro rm',
     'CO1':'1corinthians 1cor 1co icorinthians', 'CO2':'2corinthians 2cor 2co iicorinthians', 'GAL':'galatians gal', 'EPH':'ephesians eph',
-    'PHP':'philippians phil php', 'COL':'colossians col', 'TH1':'1thessalonians 1thess 1thes 1th ithessalonians', 'TH2':'2thessalonians 2thess 2thes 2th iithessalonians',
+    'PHP':'philippians philip phil php', 'COL':'colossians col', 'TH1':'1thessalonians 1thess 1thes 1th ithessalonians', 'TH2':'2thessalonians 2thess 2thes 2th iithessalonians',
     'TI1':'1timothy 1tim 1ti itimothy', 'TI2':'2timothy 2tim 2ti iitimothy', 'TIT':'titus tit', 'PHM':'philemon philem phlm phm', 'HEB':'hebrews heb',
     'JAM':'james jas jam jms', 'PE1':'1peter 1pet 1pe 1pt ipeter', 'PE2':'2peter 2pet 2pe 2pt iipeter', 'JN1':'1john 1jn 1jo 1jhn ijohn', 'JN2':'2john 2jn 2jo 2jhn iijohn',
     'JN3':'3john 3jn 3jo 3jhn iiijohn', 'JDE':'jude jud jd', 'REV':'revelation rev rv apocalypse',
@@ -102,13 +102,15 @@ def _passages( BBB:str, ranges:str ) -> list:
         elif firstVerse is None and verses: # The 20 in ‘3:16, 20’ is a verse of chapter 3
             first, firstVerse = chapter, first
             if last is not None and lastVerse is None: last, lastVerse = chapter, last
+        chapters = CHAPTER_COUNTS.get( BBB, 150 ) # (e.g., ‘Ep. ad Phil. 9’ is Polycarp's, not Paul's: Philippians has 4 chapters)
         if firstVerse is None: # Whole chapters: ‘Romans 8’, ‘Mark 2-3’, or ‘Mark 2-3:6’
+            if first > chapters or (last or 0) > chapters and lastVerse is None: return []
             if last is None: passages.append( f'{BBB} {first}' ); chapter, verses = first, False; continue
             if lastVerse is None: passages.append( f'{BBB} {first}-{last}' ); chapter, verses = last, False; continue
             firstVerse = 1
         if last is None: last, lastVerse = first, firstVerse
         elif lastVerse is None: last, lastVerse = first, last # ‘3:16-18’
-        if (last, lastVerse) < (first, firstVerse) or not 0 < first <= 150 or last > 150 or not 0 < firstVerse <= 176 or lastVerse > 176: return []
+        if (last, lastVerse) < (first, firstVerse) or not 0 < first <= chapters or last > chapters or not 0 < firstVerse <= 176 or lastVerse > 176: return []
         if BBB in SINGLE_CHAPTER and (first, last) != (1, 1): return [] # e.g., ‘9:5’ can't be in Jude
         passages.append( f'{BBB} {first}:{firstVerse}' + ('' if (last, lastVerse) == (first, firstVerse) else f'-{last}:{lastVerse}') )
         chapter, verses = last, True

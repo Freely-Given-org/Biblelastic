@@ -38,7 +38,7 @@ class ReferenceTests( unittest.TestCase ):
                   'Matt. v. 3, 4; vi. 2; Mark i. 1':['MAT 5:3', 'MAT 5:4', 'MAT 6:2', 'MRK 1:1'], 'Ps. cxix. 105':['PSA 119:105'], 'John 3:16 and Rom. viii. 28':['JHN 3:16', 'ROM 8:28'],
                   'Luke xviii. 18f.':['LUK 18:18'] }
         for text, expected in cases.items(): self.assertEqual( [ passage for _start, _end, passages in references.find( text ) for passage in passages ], expected, text )
-        for text in ('Chap. i. 2', 'Wisd. ii. 24', 'Pol. Ep. ad Phil. c. 2', 'Gen. iiii. 2'): self.assertEqual( references.find( text ), [], text ) # (Philippians has 4 chapters)
+        for text in ('Chap. i. 2', 'Wisd. ii. 24', 'Pol. Ep. ad Phil. c. 2', 'Gen. iiii. 2', 'Ep. ad Phil. 9, 13', 'Mar 27, 2020', '2 Peter 4:5'): self.assertEqual( references.find( text ), [], text ) # (Philippians has 4 chapters)
         self.assertEqual( [ references.roman( numeral ) for numeral in ('iv', 'xliv', 'cxix', 'vx', 'iiii') ], [4, 44, 119, None, None] )
 
     def test_context( self ):
@@ -138,6 +138,28 @@ class BookTests( unittest.TestCase ):
         paragraphs = [ (node[3], ''.join( ''.join( token[:3] ) for token in doc.tokens[node[1]:node[2]] ).strip()) for node in sorted( doc.nodes, key=lambda node: node[1] ) if node[0] == 'para' ]
         self.assertEqual( paragraphs, [('h1', 'Chap. i.—Address.'), ('p', '1. TO the Emperor, greeting.'), ('note', 'Antoninus Pius.')] )
         self.assertEqual( [ entry[4] for entry in parsed.entries ], ['The First Apology'] )
+
+    def test_several_files_and_contents_pages( self ):
+        """ A book in two EPUB files; a page that only lists its chapters is left out (and they go under it), as are a ‘Footnotes’ heading over moved notes and a line of dashes """
+        def book( folderName:str, name:str, title:str ) -> str:
+            pages = { 'c0.xhtml':'<html><body><h2>Contents</h2><ul><li><a href="c1.xhtml">Chapter 1</a></li><li><a href="c2.xhtml">Chapter 2</a></li></ul></body></html>',
+                      'c1.xhtml':f'<html><body><p>{title}</p><p>————————</p><p>Chapter I.—The Plan.</p><p>It is my purpose.<sup><a href="#n1" epub:type="noteref">[1]</a></sup></p><h2 id="Footnotes">Footnotes</h2><ol class="references"><li id="n1" epub:type="footnote">Compare 1 Tim. i. 4.</li></ol></body></html>',
+                      'c2.xhtml':'<html><body><p>Chapter II.—The Next.</p><p>And so on.</p></body></html>' }
+            opf = '<package><manifest>' + ''.join( f'<item id="{name[:2]}" href="{name}"/>' for name in pages ) + '<item id="ncx" href="toc.ncx"/></manifest><spine>' + ''.join( f'<itemref idref="{name[:2]}"/>' for name in pages ) + '</spine></package>'
+            ncx = '<ncx><navMap>' + ''.join( f'<navPoint><navLabel><text>{label}</text></navLabel><content src="{name}"/></navPoint>' for label, name in ((title, 'c0.xhtml'), ('Chapter 1', 'c1.xhtml'), ('Chapter 2', 'c2.xhtml')) ) + '</navMap></ncx>'
+            path = Path( folderName ) / name
+            with zipfile.ZipFile( path, 'w' ) as epubFile:
+                for fileName, content in (('META-INF/container.xml', CONTAINER), ('OEBPS/content.opf', opf), ('OEBPS/toc.ncx', ncx)) + tuple( ('OEBPS/' + fileName, page) for fileName, page in pages.items() ): epubFile.writestr( fileName, content )
+            return str(path)
+        with tempfile.TemporaryDirectory() as folderName:
+            paths = [ book( folderName, 'one.epub', 'Book I' ), book( folderName, 'two.epub', 'Book II' ) ]
+            parsed, contents = epub.parse( paths, settings={'notes':'inline', 'whole':['Book *'], 'headings':['Chapter *']} )
+        doc = parsed.doc
+        self.assertEqual( [ entry[4] for entry in parsed.entries ], ['Book I', 'Book II'] )
+        self.assertEqual( [ depth for depth, _label, _index in contents ], [1, 2, 2, 1, 2, 2] )
+        paragraphs = [ (node[3], ''.join( ''.join( token[:3] ) for token in doc.tokens[node[1]:node[2]] ).strip()) for node in sorted( doc.nodes, key=lambda node: node[1] ) if node[0] == 'para' ]
+        self.assertEqual( paragraphs[:6], [('h1', 'Book I'), ('h2', 'Chapter I.—The Plan.'), ('p', 'It is my purpose.'), ('note', 'Compare 1 Tim. i. 4.'), ('h2', 'Chapter II.—The Next.'), ('p', 'And so on.')] )
+        self.assertEqual( len(paragraphs), 12 )
 
     def test_capitalised( self ):
         self.assertEqual( epub.capitalised( 'THE EPISTLE OF IGNATIUS TO THE SMYRNÆANS.' ), 'The Epistle of Ignatius to the Smyrnæans' )
