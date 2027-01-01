@@ -31,6 +31,20 @@ MARKS = r'''\id PSA
 \v 3 →And 5 ^ 2 is 25.
 '''
 
+# \zuntr was \untr, and \zalts1, etc. were \rem /s1, etc. before 30 December 2026
+CUSTOM = r'''\id GEN
+\c 1
+\s1 The creation
+\zalts1 The Beginning; Six Days of Creation
+\zaltr (Jhn 1:1-5)
+\p
+\v 1 god¦3 created¦2 \zuntr DOM¦4\zuntr* the¦5=heavens¦5.
+\zalts2 Light
+\q1
+\v 2 \z1 And \z1hilite light\z1hilite*. \z0
+\zaltd
+'''
+
 USFM = r'''\id GEN unfoldingWord® Hebrew Bible
 \mt Genesis
 \c 32
@@ -84,6 +98,22 @@ class ESFMTests( unittest.TestCase ):
         self.assertEqual( [ note[1] for note in self.doc.notes ], ['f','rem'] )
         self.assertEqual( self.doc.headers['h'], 'Markos' )
         self.assertEqual( self.doc.header_remarks, ['WORDTABLE OET-LV_NT_word_table.tsv'] )
+
+
+class CustomMarkerTests( unittest.TestCase ):
+    def setUp( self ): self.doc = usfm.parse( CUSTOM, 'Latn', True )
+
+    def test_alternative_lines_are_not_text( self ):
+        self.assertEqual( words( self.doc ), ['The','creation','god','created','DOM','the','heavens','And','light'] )
+        self.assertEqual( [ node[3] for node in nodes( self.doc, 'section' ) ], ['The creation'] )
+        self.assertEqual( [ node[3] for node in nodes( self.doc, 'para' ) ], ['s1','p','q1'] )
+        self.assertEqual( self.doc.notes, [(2,'zalts1','The Beginning; Six Days of Creation'), (2,'zaltr','(Jhn 1:1-5)'), (7,'zalts2','Light'), (9,'zaltd','')] )
+        self.assertFalse( self.doc.warnings )
+        self.assertEqual( usfm.WHITESPACE_RE.sub( '', self.doc.plain_text() ), usfm.reference_text( CUSTOM, True ) )
+
+    def test_spans_and_milestones( self ):
+        self.assertEqual( [ (node[3], words( self.doc )[node[1]:node[2]]) for node in nodes( self.doc, 'span' ) ], [('zuntr',['DOM']), ('z1hilite',['light'])] )
+        self.assertEqual( [ (node[3], node[1]) for node in nodes( self.doc, 'milestone' ) ], [('z1',7), ('z0',9)] )
 
 
 class OETMarkTests( unittest.TestCase ):

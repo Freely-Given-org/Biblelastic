@@ -23,6 +23,7 @@ ROW_JOIN_RE = re.compile(r"[/()\[\]\-?'’]*") # What may separate words that sh
 
 HEADER_MARKERS = {'id','usfm','ide','rem','h','toc1','toc2','toc3','toca1','toca2','toca3','sts','cp'}
 NOTE_MARKERS = {'f','fe','x','fig'} # Captured raw (not tokenised yet)
+ALTERNATIVE_LINE_RE = re.compile(r'zalt[a-z]+[0-9]?') # Lines that aren't for display with the text, e.g., OET-RV \zalts1 (headings in other translations) -- see the OET's markers.ext
 CAPTURED_MARKERS = {'va','vp','ca'} # Alternative/published numbers -- stored as attributes
 ATTRIBUTE_SPANS = {'w','jmp','rb','xt'} # Character markers whose content can end with |attributes
 
@@ -274,6 +275,13 @@ class _Parser:
                 else: doc.header_remarks.append( value )
                 continue
 
+            if ALTERNATIVE_LINE_RE.fullmatch( name ) and name not in closers:
+                end = source.find( '\n', position )
+                if end == -1: end = len(source)
+                doc.notes.append( (len(doc.tokens), name, source[position:end].strip()) )
+                position = end
+                continue
+
             if name == 'c':
                 self.end_paragraph(); self.end_chapter()
                 numberMatch = wordRE.match( source, position )
@@ -366,6 +374,7 @@ def reference_text( source:str, esfm:bool=False ) -> str:
     """
     text = source.lstrip( '\ufeff' ).replace( '\r\n', '\n' )
     text = re.sub( r'(?m)^\\(?:id|usfm|ide|rem|h|toca?\d|sts|cp)\b.*$', '', text )
+    text = re.sub( r'(?m)^\\zalt\w+.*$', '', text ) # e.g., \zalts1
     text = re.sub( r'\\(fe|fig|f|x)\b.*?\\\1\*', '', text, flags=re.DOTALL )
     text = re.sub( r'\\(va|vp|ca)\b.*?\\\1\*', '', text, flags=re.DOTALL )
     text = re.sub( r'\\(\+?)(w|jmp|rb|xt)\s([^|\\]*)\|[^\\]*(?=\\\1\2\*)', r'\3', text ) # (also nested, e.g., \+w inside \add)

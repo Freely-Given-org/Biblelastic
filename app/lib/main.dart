@@ -439,7 +439,7 @@ class _ReaderPageState extends State<ReaderPage> {
         var text = base;
         if (marks.contains('wj')) text = text.copyWith(color: theme.brightness == Brightness.dark ? const Color(0xFFFF9E9E) : const Color(0xFF9B1C1C)); // Words of Jesus
         if (marks.contains('add')) text = text.copyWith(color: text.color?.withValues(alpha: 0.72)); // Words added by the translators
-        if (marks.contains('untr')) text = text.copyWith(color: text.color?.withValues(alpha: 0.5)); // Words of the original that aren't normally translated
+        if (marks.contains('zuntr') || marks.contains('untr')) text = text.copyWith(color: text.color?.withValues(alpha: 0.5)); // Words of the original that aren't normally translated (untr in modules made before 2027)
         if (marks.contains('em') || marks.contains('it')) text = text.copyWith(fontStyle: FontStyle.italic);
         if (marks.contains('bd')) text = text.copyWith(fontWeight: FontWeight.bold);
         if (inFocus && markFocus) text = text.copyWith(backgroundColor: focusColour);

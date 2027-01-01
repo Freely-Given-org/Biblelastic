@@ -175,7 +175,8 @@ It doesn't say which manuscripts have each reading.
 ## Notes
 
 `<BBB>.notes.tsv` has the columns `anchor`, `type`, `content`.
-`anchor` is the number of words that come before the note. `type` is `f` (footnote), `x` (cross-reference), `fig` (figure), or `rem` (a remark line in the body).
+`anchor` is the number of words that come before the note. `type` is `f` (footnote), `x` (cross-reference), `fig` (figure), `rem` (a remark line in the body),
+or the marker of an alternative line that isn't for display with the text, e.g., `zalts1` (the headings that other translations have there) in the OET-RV.
 `content` is the raw source content—it's not yet tokenised, so it can't yet be searched like the main text.
 
 ## Commentaries and dictionaries
