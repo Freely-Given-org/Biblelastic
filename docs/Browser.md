@@ -64,13 +64,14 @@ gave the same answers, and took about the same time, because it then reads every
     - `'blob'` reads slices with `FileReaderSync`. It works in every current browser and in several tabs, but each read costs much more:
         the first request above takes 87 ms rather than 30 ms.
     - `'handle'` uses an exclusive access handle. It's as fast as the first, but a second tab can't open the modules at all.
-- **Installing streams straight into storage**, so a module is never held whole in memory.
+- **Installing streams straight into storage**, into a partial file (`NAME.SHA16.part`). If the connection is lost, it's tried again (six times), carrying on from where it stopped,
+    and a later try carries on too, even after the page was closed. Only once its SHA-256 is right (`install`'s `sha256`) is it renamed into place.
+    (Its SHA-256 is the one thing that needs the whole module in memory for a moment: browsers can't work it out piece by piece.) The engine still answers requests meanwhile.
 
 ## Not done yet
 
 - Only tried in Chrome on a desktop: not in Firefox or Safari, and not on a low-end phone (which is the real target).
 - Not tried from Flutter's web build.
-- An interrupted download leaves a broken module (which the engine refuses to open). Downloads should be resumed and checked, then renamed into place.
-- If one tab reinstalls a module while another tab has it open, the other tab must restart its engine.
+- A module that's open in another tab can't be updated until that tab is closed (the app says so, and keeps the download for the next try).
 - The browser may delete the stored modules when it's short of space, unless the app asks for persistent storage.
 - Nothing is cached for offline use except the modules: the page, worker, and engine need a service worker.

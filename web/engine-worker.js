@@ -63,6 +63,114 @@ async function openModules() {
     }
 }
 
+// Downloads. Like the app's own on phones (see app/lib/engine/engine_native.dart), each goes into a partial file first, which a later try carries on from
+// if the connection is lost. Only once it's all there, and its SHA-256 is right, does it take the place of the old copy.
+const TRIES = 6;
+const QUIET = 30000; // ms to wait for a connection that has stopped sending, before giving up on it and trying again
+const pause = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
+
+/** An error that trying again won't help (e.g., the file isn't there) */
+class Hopeless extends Error {}
+
+async function copy(from, to) {
+    const source = await from.createSyncAccessHandle();
+    try {
+        const target = await to.createSyncAccessHandle();
+        try {
+            target.truncate(0);
+            const piece = new Uint8Array(1 << 20);
+            for (let at = 0, length; (length = source.read(piece, { at })) > 0; at += length) store(target, piece.subarray(0, length), at);
+            target.flush();
+        } finally { target.close(); }
+    } finally { source.close(); }
+}
+
+function store(handle, data, at) {
+    let written;
+    try { written = handle.write(data, { at }); } catch (error) { if (error.name !== 'QuotaExceededError') throw error; }
+    if (written !== data.length) throw new Hopeless("There isn't enough space for it in this browser's storage");
+}
+
+// One try at downloading into the partial file: carrying on from its end if the server can send the rest
+async function fetchInto(handle, url, onWritten) {
+    const stop = new AbortController();
+    let timer;
+    const waitAgain = () => { clearTimeout(timer); timer = setTimeout(() => stop.abort(new Error('the connection stopped sending')), QUIET); };
+    waitAgain();
+    try {
+        const have = handle.getSize();
+        // (Not through the browser's cache, which would only keep a second copy, and would give a download that arrived wrong again)
+        const response = await fetch(url, { cache: 'no-store', signal: stop.signal, headers: have ? { Range: `bytes=${have}-` } : {} });
+        const { status, headers } = response;
+        if (status === 416 && have) return; // It's all here already
+        if (status !== 200 && status !== 206)
+            throw new (status >= 400 && status < 500 && status !== 408 && status !== 429 ? Hopeless : Error)(`HTTP ${status}`);
+        const carryOn = status === 206; // Otherwise the server sent it all again
+        if (carryOn && !headers.get('Content-Range')?.startsWith(`bytes ${have}-`)) { handle.truncate(0); throw new Error('the server sent the wrong part'); }
+        if (!carryOn) handle.truncate(0);
+        let written = carryOn ? have : 0;
+        const expected = headers.has('Content-Length') && !headers.has('Content-Encoding') ? written + Number(headers.get('Content-Length')) : null;
+        onWritten(written);
+        const reader = response.body.getReader();
+        for (;;) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            waitAgain();
+            store(handle, value, written);
+            written += value.length;
+            onWritten(written);
+        }
+        if (expected !== null && written !== expected) throw new Error('the connection closed early');
+    } finally {
+        clearTimeout(timer);
+        stop.abort(); // Nothing more is wanted from a try that failed
+        handle.flush();
+    }
+}
+
+async function hashOf(handle) {
+    const data = new Uint8Array(handle.getSize());
+    for (let at = 0; at < data.length;) {
+        const length = handle.read(data.subarray(at), { at });
+        if (!length) throw new Error("the download couldn't be read back");
+        at += length;
+    }
+    return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', data)), byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+/** Download a module, and give the name of the (finished and checked) partial file that it's in */
+async function download({ name, url, sha256 }, progress) {
+    const directory = await folder();
+    // The partial file is named for the version being downloaded, so that a try that carries on never mixes two versions
+    const partial = `${name}.${sha256 ? sha256.slice(0, 16) : 'unknown'}.part`;
+    const others = [];
+    for await (const file of directory.keys()) if (file.startsWith(`${name}.`) && file.endsWith('.part') && file !== partial) others.push(file);
+    for (const file of others) await directory.removeEntry(file).catch(() => {}); // Partial downloads of other versions (unless another tab is busy with one)
+    let handle;
+    try { handle = await (await directory.getFileHandle(partial, { create: true })).createSyncAccessHandle(); }
+    catch (error) { throw error.name === 'NoModificationAllowedError' ? new Error(`${name} is already being downloaded in another tab.`) : error; }
+    let useless = false;
+    try {
+        if (!sha256) handle.truncate(0); // What was left by an earlier download could be of any version
+        for (let attempt = 1; ; attempt++) {
+            try { await fetchInto(handle, url, written => progress({ name, written })); break; }
+            catch (error) {
+                if (error instanceof Hopeless) { useless = true; throw new Error(`${name} couldn't be downloaded (${error.message})`); }
+                if (attempt >= TRIES) throw new Error(`${name} couldn't be downloaded (${error.message}). Try again to carry on from where it stopped.`);
+                await pause(1000 * 2 ** (attempt - 1)); // 1, 2, 4, 8, 16 s
+            }
+        }
+        if (sha256 && await hashOf(handle) !== sha256) {
+            useless = true;
+            throw new Error(`${name} didn't download correctly (its SHA-256 isn't the catalogue's), so it wasn't installed. Try again.`);
+        }
+    } finally {
+        handle.close();
+        if (useless) await directory.removeEntry(partial).catch(() => {});
+    }
+    return partial;
+}
+
 const list = () => files.map(file => ({ name: file.name, bytes: file.handle ? file.handle.getSize() : file.file.size }));
 
 const actions = {
@@ -76,25 +184,20 @@ const actions = {
         return list();
     },
 
-    // Download one module straight into storage, without ever holding it all in memory
-    async install({ name, url }, progress) {
-        const response = await fetch(url);
-        if (!response.ok) throw new Error(`${url}: ${response.status}`);
+    // Put a module that has been downloaded in the place of the old copy (if there is one)
+    async place({ name, partial }) {
         closeModules();
         try {
-            const handle = await (await (await folder()).getFileHandle(`${name}.blm`, { create: true })).createSyncAccessHandle();
-            try {
-                handle.truncate(0);
-                let written = 0;
-                const reader = response.body.getReader();
-                for (;;) {
-                    const { done, value } = await reader.read();
-                    if (done) break;
-                    written += handle.write(value, { at: written });
-                    progress({ name, written });
-                }
-                handle.flush();
-            } finally { handle.close(); }
+            const directory = await folder();
+            const handle = await directory.getFileHandle(partial);
+            if (handle.move) await handle.move(`${name}.blm`);
+            else { // A browser that can't rename files
+                await copy(handle, await directory.getFileHandle(`${name}.blm`, { create: true }));
+                await directory.removeEntry(partial);
+            }
+        } catch (error) {
+            if (error.name === 'NoModificationAllowedError') throw new Error(`${name} is open in another tab. Close that, then try again.`);
+            throw error;
         } finally { await openModules(); }
         return list();
     },
@@ -124,13 +227,21 @@ const actions = {
     },
 };
 
-// One at a time, in the order that they arrive
-let queue = Promise.resolve();
-onmessage = ({ data: { id, action, ...parameters } }) => {
-    queue = queue.then(async () => {
-        try {
-            if (!engine && action !== 'start') throw new Error('the engine has not been started');
-            postMessage({ id, result: await actions[action](parameters, progress => postMessage({ id, progress })) });
-        } catch (error) { postMessage({ id, error: String(error.message ?? error) }); }
+// One at a time, in the order that they arrive. Downloads (and removals, which mustn't take a partial file away from one) wait for each other
+// in a queue of their own, so that the engine can still be asked things while a module is downloading.
+let queue = Promise.resolve(), downloads = Promise.resolve();
+const perform = (action, parameters) => {
+    const result = queue.then(() => {
+        if (!engine && action !== 'start') throw new Error('the engine has not been started');
+        return actions[action](parameters);
     });
+    queue = result.catch(() => {});
+    return result;
+};
+onmessage = ({ data: { id, action, ...parameters } }) => {
+    const answer = result => result.then(result => postMessage({ id, result }), error => postMessage({ id, error: String(error.message ?? error) }));
+    if (action === 'install') downloads = downloads.then(() => answer(
+        download(parameters, progress => postMessage({ id, progress })).then(partial => perform('place', { name: parameters.name, partial }))));
+    else if (action === 'remove') downloads = downloads.then(() => answer(perform(action, parameters)));
+    else answer(perform(action, parameters));
 };

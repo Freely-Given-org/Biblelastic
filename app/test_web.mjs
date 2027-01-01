@@ -13,18 +13,18 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const shots = process.argv[2] ?? tmpdir();
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.wasm': 'application/wasm', '.png': 'image/png', '.otf': 'font/otf', '.ttf': 'font/ttf' };
 // /flaky/NAME.blm is a module from build/modules, served with ranges, as a poor connection would: the first request for each is cut short after 1 MB,
-// and, with ?corrupt, has a wrong byte (so that carrying on, and the SHA-256 check, are tested)
+// and, with ?corrupt, has a wrong byte (so that carrying on, and the SHA-256 check, are tested). With ?whole, the server can't send only the rest of it
 const flakyRequests = [];
 const flakyServed = new Set();
 function flaky(request, response, url) {
     const file = join(root, 'build/modules', normalize(url.pathname.slice('/flaky/'.length)));
-    if (!existsSync(file)) return response.writeHead(404).end();
+    if (!existsSync(file)) { flakyRequests.push(`${request.url.slice(7)} missing`); return response.writeHead(404).end(); }
     const size = statSync(file).size;
-    const range = request.headers.range ?? '';
+    const range = url.searchParams.has('whole') ? '' : request.headers.range ?? '';
     const start = range.startsWith('bytes=') ? Number(range.slice(6, -1)) : 0;
-    const first = !flakyServed.has(url.pathname);
-    flakyServed.add(url.pathname);
-    flakyRequests.push(`${url.pathname.slice(7)} ${range || 'whole'}`);
+    const first = !flakyServed.has(request.url);
+    flakyServed.add(request.url);
+    flakyRequests.push(`${request.url.slice(7)} ${range || 'whole'}`);
     response.writeHead(start ? 206 : 200, { 'Content-Type': 'application/octet-stream', 'Content-Length': size - start, 'Accept-Ranges': 'bytes',
                                             ...(start ? { 'Content-Range': `bytes ${start}-${size - 1}/${size}` } : {}) });
     const data = readFileSync(file).subarray(start);
@@ -94,24 +94,55 @@ try {
     await sleep(6000);
     await shoot('1-nothing-installed');
 
-    // A poor connection: a download that's cut short is carried on from where it stopped, and one that arrives wrong isn't installed
+    // Poor connections. Each of these gives what happened, which should be what's expected (below)
     const poor = await evaluate(`(async () => {
         const { Biblelastic } = await import('${origin}/app/build/web/engine/biblelastic.js');
-        const engine = await Biblelastic.start();
+        let engine = await Biblelastic.start();
         const index = await (await fetch('${origin}/build/modules/index.json')).json();
         const sha256 = name => index.modules.find(module => module.name === name).sha256;
-        await engine.install('OET-RV.text', '${origin}/flaky/OET-RV.text.blm', null, sha256('OET-RV.text'));
-        let corrupt = 'installed';
-        try { await engine.install('UHB.text', '${origin}/flaky/UHB.text.blm?corrupt', null, sha256('UHB.text')); } catch (error) { corrupt = error.message; }
-        const installed = (await engine.list()).map(module => module.name);
-        await engine.remove();
+        const install = (name, how = '', onProgress = null) => engine.install(name, '${origin}/flaky/' + name + '.blm' + how, onProgress, sha256(name)).then(() => 'installed', error => error.message);
+        const stored = async () => { // The files themselves, with their sizes
+            const files = [];
+            for await (const [name, file] of (await (await navigator.storage.getDirectory()).getDirectoryHandle('modules')).entries()) files.push(name + ' ' + (await file.getFile()).size);
+            return files.sort().join(', ');
+        };
+        const found = {};
+        found.cutShort = await install('OET-RV.text');
+        found.corrupt = await install('UHB.text', '?corrupt');
+        found.corruptUpdate = await install('OET-RV.text', '?corrupt'); // The old copy should still be there, and still work
+        found.stored = await stored();
+        found.reading = (await engine.request({ command: 'read', passage: 'JHN 3' })).response.ok;
+        found.update = await install('OET-RV.text', '?again'); // In the place of the old copy
+        found.noRanges = await install('OET-LV.text', '?whole');
+        found.missing = await install('OET-RV.text', 'x');
+        // While a module is downloading, the engine still answers. Then the page is closed part way: the next one should carry on
+        let answered;
+        await new Promise(resolve => install('SR-GNT.text', '', ({ written }) => {
+            if (written >= 1000000 && !answered) answered = engine.request({ command: 'read', passage: 'JHN 3' }).then(({ response }) => { found.meanwhile = response.ok; resolve(); });
+        }));
         engine.stop();
-        return { corrupt, installed };
+        engine = await Biblelastic.start();
+        found.partLeft = (await stored()).includes('SR-GNT.text.' + sha256('SR-GNT.text').slice(0, 16) + '.part 1000000');
+        found.carriedOn = await install('SR-GNT.text');
+        found.installed = (await engine.list()).map(module => module.name).join();
+        found.sizesRight = (await engine.list()).every(({ name, bytes }) => bytes === index.modules.find(module => module.name === name).bytes);
+        await engine.remove();
+        found.left = await stored();
+        engine.stop();
+        return found;
     })()`);
-    console.log(`Poor connection: ${flakyRequests.join('; ')}; the corrupted one: ${poor.corrupt}; installed: ${poor.installed.join(', ')}`);
-    if (flakyRequests[1] !== 'OET-RV.text.blm bytes=1000000-' || !poor.corrupt.includes("didn't download correctly") || poor.installed.join() !== 'OET-RV.text') {
-        console.log('FAILED: the poor connection wasn\'t handled as it should be');
-        failed = true;
+    const size = name => statSync(join(root, 'build/modules', `${name}.blm`)).size;
+    const wrong = name => `${name} didn't download correctly (its SHA-256 isn't the catalogue's), so it wasn't installed. Try again.`;
+    const expected = { cutShort: 'installed', corrupt: wrong('UHB.text'), corruptUpdate: wrong('OET-RV.text'), stored: `OET-RV.text.blm ${size('OET-RV.text')}`, reading: true,
+                       update: 'installed', noRanges: 'installed', missing: "OET-RV.text couldn't be downloaded (HTTP 404)",
+                       meanwhile: true, partLeft: true, carriedOn: 'installed', installed: 'OET-LV.text,OET-RV.text,SR-GNT.text', sizesRight: true, left: '' };
+    const expectedRequests = ['OET-RV.text.blm whole', 'OET-RV.text.blm bytes=1000000-', 'UHB.text.blm?corrupt whole', 'OET-RV.text.blm?corrupt whole',
+                              'OET-RV.text.blm?again whole', 'OET-RV.text.blm?again bytes=1000000-', 'OET-LV.text.blm?whole whole', 'OET-LV.text.blm?whole whole',
+                              'OET-RV.text.blmx missing', 'SR-GNT.text.blm whole', 'SR-GNT.text.blm bytes=1000000-'];
+    for (const [what, wanted] of [...Object.entries(expected), ['requests', expectedRequests.join('; ')]]) {
+        const got = what === 'requests' ? flakyRequests.join('; ') : poor[what];
+        if (got === wanted) console.log(`Poor connection, ${what}: OK`);
+        else { console.log(`FAILED: Poor connection, ${what}: ${got}\n    rather than: ${wanted}`); failed = true; }
     }
 
     // Install modules into this browser's storage with the engine's own JavaScript (as the app's Modules page does), then start the app again

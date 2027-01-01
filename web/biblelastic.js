@@ -35,8 +35,10 @@ export class Biblelastic {
     /** The installed modules: [{ name, bytes }] */
     list() { return this.#call('list'); }
 
-    /** Download a module into the browser's storage. onProgress gets { name, written }. */
-    install(name, url, onProgress) { return this.#call('install', { name, url: String(new URL(url, location.href)) }, onProgress); }
+    /** Download a module into the browser's storage. onProgress gets { name, written }.
+     *  A connection that's lost is tried again a few times, carrying on from where it stopped (as a later call does too, if sha256 is given).
+     *  If sha256 is given (the catalogue's), the module is only installed if its SHA-256 is the same. Until then, any old copy stays as it was. */
+    install(name, url, onProgress, sha256 = '') { return this.#call('install', { name, url: String(new URL(url, location.href)), sha256 }, onProgress); }
 
     /** Remove the named modules, or all of them. */
     remove(names) { return this.#call('remove', { names }); }
