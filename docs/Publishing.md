@@ -125,7 +125,9 @@ The bundle is signed with Freely-Given.org's key, as the APKs are. Play App Sign
 so that the APKs from the website and the app from Play can update each other without uninstalling (which would lose the modules).
 A personal developer account (rather than an organisation's) made after November 2023 has to run a closed test, with testers, for 14 days before it can publish to everyone.
 
-But Flutter adds 1000 or 2000 to the version code of each single-ABI APK for the website (e.g., 2004 for the arm64 one of build 4), and Android refuses to go back to a lower one,
-so Play (with 4) can't yet update the app from a website APK.
+Flutter normally adds 1000 or 2000 to the version code of each single-ABI APK (e.g., 2004 for the arm64 one of build 4), and Android refuses to go back to a lower one,
+so Play (with 4) couldn't update the app from such an APK. So `app/release.sh` builds the website's APKs with the same version code as the bundle
+(`-P force-version-code-ignoring-abi=true`), and stops if they don't have it.
 
-0.1.2 (build 3) went to internal testing on 30 November 2026, for the Console's *TestList*. Production is still to do: *Promote release* from internal testing, which sends the app for review.
+0.1.2 (build 3) went to internal testing on 30 November 2026, for the Console's *TestList*, and 0.1.3 (build 4) on 1 January 2027.
+0.1.3 was also promoted to production then, for all countries, and sent to Google for review: it's published as soon as it's approved (managed publishing is off).

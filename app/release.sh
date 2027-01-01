@@ -1,6 +1,7 @@
 #!/bin/sh
 # Build a release of the app, with the version from pubspec.yaml, into build/release/VERSION/:
-#   - Biblelastic-VERSION-arm64.apk and Biblelastic-VERSION-arm32.apk (for most phones, and for older ones), signed with Freely-Given.org's key
+#   - Biblelastic-VERSION-arm64.apk and Biblelastic-VERSION-arm32.apk (for most phones, and for older ones), signed with Freely-Given.org's key,
+#     and with the same version code as the app bundle (Flutter would add 1000 or 2000 to it), so that Google Play can update them
 #   - Biblelastic-VERSION.aab, the app bundle to upload to Google Play (with all three Android ABIs), signed with the same key
 #   - web/: the web version, for https://Freely-Given.org/Software/Biblelastic/app/ (it gets its modules from ../modules/ there)
 #   app/release.sh [android] [play] [web]      (all three if none is named)
@@ -22,7 +23,14 @@ case " $wanted " in *" android "*|*" play "*)
 esac
 
 case " $wanted " in *" android "*)
-    flutter build apk --release --split-per-abi --target-platform android-arm64,android-arm $defines
+    flutter build apk --release --split-per-abi --target-platform android-arm64,android-arm -P force-version-code-ignoring-abi=true $defines
+    build=$(sed -n 's/^version: *[^+]*+\([0-9]*\).*/\1/p' pubspec.yaml)
+    sdk=$(sed -n 's/^sdk.dir=//p' android/local.properties)
+    aapt2=$(ls "${sdk%/}"/build-tools/*/aapt2 | sort -V | tail -1)
+    for abi in arm64-v8a armeabi-v7a; do
+        code=$("$aapt2" dump badging "build/app/outputs/flutter-apk/app-$abi-release.apk" | sed -n "s/^package:.* versionCode='\([0-9]*\)'.*/\1/p")
+        if [ "$code" != "$build" ]; then echo "The $abi APK has version code '$code', not $build as in pubspec.yaml, so Google Play couldn't update it" >&2; exit 1; fi
+    done
     cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk "$out/Biblelastic-$version-arm64.apk"
     cp build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk "$out/Biblelastic-$version-arm32.apk"
     ls -l "$out"/*.apk ;;
